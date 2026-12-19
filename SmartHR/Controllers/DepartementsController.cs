@@ -53,6 +53,15 @@ namespace SmartHR.Controllers
         public async Task<IActionResult> Create(
             [Bind("Nom,Description,DateCreation")] Departement departement)
         {
+            // Department names must be unique (UNIQUE constraint in the database).
+            // Check first so the user sees a message instead of a crash.
+            if (await _context.Departements.AnyAsync(d =>
+                    d.Nom == departement.Nom))
+            {
+                ModelState.AddModelError(nameof(Departement.Nom),
+                    "Un département avec ce nom existe déjà.");
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Departements.Add(departement);
@@ -88,6 +97,16 @@ namespace SmartHR.Controllers
         {
             if (id != departement.IdDepartement)
                 return NotFound();
+
+            // Department names must be unique (UNIQUE constraint in the database).
+            // Check first so the user sees a message instead of a crash.
+            if (await _context.Departements.AnyAsync(d =>
+                    d.Nom == departement.Nom &&
+                    d.IdDepartement != departement.IdDepartement))
+            {
+                ModelState.AddModelError(nameof(Departement.Nom),
+                    "Un département avec ce nom existe déjà.");
+            }
 
             if (ModelState.IsValid)
             {
