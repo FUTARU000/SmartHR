@@ -11,7 +11,7 @@
     </div>
     <section class="modern-form-card">
         <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Poste information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
-        <form asp-action="Edit" method="post" asp-route-idposte="@Model.IdPoste">
+        <form asp-action="Edit" method="post" asp-route-id="@Model.IdPoste">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="IdPoste" />
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
@@ -19,7 +19,7 @@
                     <div class="col-md-6"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description"></textarea><span asp-validation-for="Description" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="SalaireMin" class="form-label"></label><input asp-for="SalaireMin" type="number" class="form-control" step="0.01" maxlength="500" placeholder="Enter salaire min" /><span asp-validation-for="SalaireMin" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="SalaireMax" class="form-label"></label><input asp-for="SalaireMax" type="number" class="form-control" step="0.01" placeholder="Enter salaire max" /><span asp-validation-for="SalaireMax" class="field-validation"></span></div>
-                    <div class="col-md-6"><label asp-for="IdDepartement" class="form-label"></label><input asp-for="IdDepartement" type="number" class="form-control" step="1" placeholder="Enter id departement" /><span asp-validation-for="IdDepartement" class="field-validation"></span></div></div>
+                    <div class="col-md-6"><label asp-for="IdDepartement" class="form-label">Département</label><select asp-for="IdDepartement" class="form-select" asp-items="ViewBag.IdDepartement"><option value="">-- Choisir --</option></select><span asp-validation-for="IdDepartement" class="field-validation"></span></div></div>
             <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
         </form>
     </section>

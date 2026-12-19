@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class AbsencesController : Controller
 {
@@ -20,15 +21,15 @@ public class AbsencesController : Controller
     }
 
     // GET: ABSENCES/Details/5
-    public async Task<IActionResult> Details(int? idabsence)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idabsence == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var absence = await _context.Absences
-            .FirstOrDefaultAsync(m => m.IdAbsence == idabsence);
+            .FirstOrDefaultAsync(m => m.IdAbsence == id);
         if (absence == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class AbsencesController : Controller
     }
 
     // GET: ABSENCES/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class AbsencesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdAbsence,DateDebut,DateFin,TypeAbsence,Motif,Justificatif,IdEmploye,Employe")] Absence absence)
+    public async Task<IActionResult> Create([Bind("IdAbsence,DateDebut,DateFin,TypeAbsence,Motif,Justificatif,IdEmploye")] Absence absence)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class AbsencesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(absence);
         return View(absence);
     }
 
     // GET: ABSENCES/Edit/5
-    public async Task<IActionResult> Edit(int? idabsence)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idabsence == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var absence = await _context.Absences.FindAsync(idabsence);
+        var absence = await _context.Absences.FindAsync(id);
         if (absence == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(absence);
         return View(absence);
     }
 
@@ -80,9 +84,9 @@ public class AbsencesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idabsence, [Bind("IdAbsence,DateDebut,DateFin,TypeAbsence,Motif,Justificatif,IdEmploye,Employe")] Absence absence)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdAbsence,DateDebut,DateFin,TypeAbsence,Motif,Justificatif,IdEmploye")] Absence absence)
     {
-        if (idabsence != absence.IdAbsence)
+        if (id != absence.IdAbsence)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class AbsencesController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(absence);
         return View(absence);
     }
 
     // GET: ABSENCES/Delete/5
-    public async Task<IActionResult> Delete(int? idabsence)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idabsence == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var absence = await _context.Absences
-            .FirstOrDefaultAsync(m => m.IdAbsence == idabsence);
+            .FirstOrDefaultAsync(m => m.IdAbsence == id);
         if (absence == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class AbsencesController : Controller
     // POST: ABSENCES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idabsence)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var absence = await _context.Absences.FindAsync(idabsence);
+        var absence = await _context.Absences.FindAsync(id);
         if (absence != null)
         {
             _context.Absences.Remove(absence);
@@ -143,8 +148,14 @@ public class AbsencesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool AbsenceExists(int? idabsence)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Absence? absence)
     {
-        return _context.Absences.Any(e => e.IdAbsence == idabsence);
+        ViewData["IdEmploye"] = await LookupLists.EmployesAsync(_context, absence?.IdEmploye);
+    }
+
+    private bool AbsenceExists(int? id)
+    {
+        return _context.Absences.Any(e => e.IdAbsence == id);
     }
 }

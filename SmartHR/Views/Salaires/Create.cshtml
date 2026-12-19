@@ -22,7 +22,7 @@
                     <div class="col-md-6"><label asp-for="Retenues" class="form-label"></label><input asp-for="Retenues" type="number" class="form-control" step="0.01" placeholder="Enter retenues" /><span asp-validation-for="Retenues" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="DatePaiement" class="form-label"></label><input asp-for="DatePaiement" type="date" class="form-control" placeholder="Enter date paiement" /><span asp-validation-for="DatePaiement" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="Commentaire" class="form-label"></label><textarea asp-for="Commentaire" class="form-control" rows="3" placeholder="Enter commentaire"></textarea><span asp-validation-for="Commentaire" class="field-validation"></span></div>
-                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label"></label><input asp-for="IdEmploye" type="number" class="form-control" step="1" maxlength="300" placeholder="Enter id employe" /><span asp-validation-for="IdEmploye" class="field-validation"></span></div></div>
+                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label">Employé</label><select asp-for="IdEmploye" class="form-select" asp-items="ViewBag.IdEmploye"><option value="">-- Choisir --</option></select><span asp-validation-for="IdEmploye" class="field-validation"></span></div></div>
             <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
         </form>
     </section>

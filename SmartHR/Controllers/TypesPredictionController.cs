@@ -20,15 +20,15 @@ public class TypesPredictionController : Controller
     }
 
     // GET: TYPEPREDICTIONS/Details/5
-    public async Task<IActionResult> Details(int? idtypeprediction)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idtypeprediction == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var typeprediction = await _context.TypesPrediction
-            .FirstOrDefaultAsync(m => m.IdTypePrediction == idtypeprediction);
+            .FirstOrDefaultAsync(m => m.IdTypePrediction == id);
         if (typeprediction == null)
         {
             return NotFound();
@@ -60,14 +60,14 @@ public class TypesPredictionController : Controller
     }
 
     // GET: TYPEPREDICTIONS/Edit/5
-    public async Task<IActionResult> Edit(int? idtypeprediction)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idtypeprediction == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var typeprediction = await _context.TypesPrediction.FindAsync(idtypeprediction);
+        var typeprediction = await _context.TypesPrediction.FindAsync(id);
         if (typeprediction == null)
         {
             return NotFound();
@@ -80,9 +80,9 @@ public class TypesPredictionController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idtypeprediction, [Bind("IdTypePrediction,Nom,Description")] TypePrediction typeprediction)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdTypePrediction,Nom,Description")] TypePrediction typeprediction)
     {
-        if (idtypeprediction != typeprediction.IdTypePrediction)
+        if (id != typeprediction.IdTypePrediction)
         {
             return NotFound();
         }
@@ -111,15 +111,15 @@ public class TypesPredictionController : Controller
     }
 
     // GET: TYPEPREDICTIONS/Delete/5
-    public async Task<IActionResult> Delete(int? idtypeprediction)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idtypeprediction == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var typeprediction = await _context.TypesPrediction
-            .FirstOrDefaultAsync(m => m.IdTypePrediction == idtypeprediction);
+            .FirstOrDefaultAsync(m => m.IdTypePrediction == id);
         if (typeprediction == null)
         {
             return NotFound();
@@ -131,9 +131,9 @@ public class TypesPredictionController : Controller
     // POST: TYPEPREDICTIONS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idtypeprediction)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var typeprediction = await _context.TypesPrediction.FindAsync(idtypeprediction);
+        var typeprediction = await _context.TypesPrediction.FindAsync(id);
         if (typeprediction != null)
         {
             _context.TypesPrediction.Remove(typeprediction);
@@ -143,8 +143,8 @@ public class TypesPredictionController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool TypePredictionExists(int? idtypeprediction)
+    private bool TypePredictionExists(int? id)
     {
-        return _context.TypesPrediction.Any(e => e.IdTypePrediction == idtypeprediction);
+        return _context.TypesPrediction.Any(e => e.IdTypePrediction == id);
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class PostesController : Controller
 {
@@ -20,15 +21,15 @@ public class PostesController : Controller
     }
 
     // GET: POSTES/Details/5
-    public async Task<IActionResult> Details(int? idposte)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idposte == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var poste = await _context.Postes
-            .FirstOrDefaultAsync(m => m.IdPoste == idposte);
+            .FirstOrDefaultAsync(m => m.IdPoste == id);
         if (poste == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class PostesController : Controller
     }
 
     // GET: POSTES/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class PostesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdPoste,Intitule,Description,SalaireMin,SalaireMax,IdDepartement,Departement")] Poste poste)
+    public async Task<IActionResult> Create([Bind("IdPoste,Intitule,Description,SalaireMin,SalaireMax,IdDepartement")] Poste poste)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class PostesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(poste);
         return View(poste);
     }
 
     // GET: POSTES/Edit/5
-    public async Task<IActionResult> Edit(int? idposte)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idposte == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var poste = await _context.Postes.FindAsync(idposte);
+        var poste = await _context.Postes.FindAsync(id);
         if (poste == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(poste);
         return View(poste);
     }
 
@@ -80,9 +84,9 @@ public class PostesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idposte, [Bind("IdPoste,Intitule,Description,SalaireMin,SalaireMax,IdDepartement,Departement")] Poste poste)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdPoste,Intitule,Description,SalaireMin,SalaireMax,IdDepartement")] Poste poste)
     {
-        if (idposte != poste.IdPoste)
+        if (id != poste.IdPoste)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class PostesController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(poste);
         return View(poste);
     }
 
     // GET: POSTES/Delete/5
-    public async Task<IActionResult> Delete(int? idposte)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idposte == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var poste = await _context.Postes
-            .FirstOrDefaultAsync(m => m.IdPoste == idposte);
+            .FirstOrDefaultAsync(m => m.IdPoste == id);
         if (poste == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class PostesController : Controller
     // POST: POSTES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idposte)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var poste = await _context.Postes.FindAsync(idposte);
+        var poste = await _context.Postes.FindAsync(id);
         if (poste != null)
         {
             _context.Postes.Remove(poste);
@@ -143,8 +148,14 @@ public class PostesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool PosteExists(int? idposte)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Poste? poste)
     {
-        return _context.Postes.Any(e => e.IdPoste == idposte);
+        ViewData["IdDepartement"] = await LookupLists.DepartementsAsync(_context, poste?.IdDepartement);
+    }
+
+    private bool PosteExists(int? id)
+    {
+        return _context.Postes.Any(e => e.IdPoste == id);
     }
 }

@@ -1,8 +1,8 @@
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Data;
+using SmartHR.Helpers;
 using SmartHR.Models;
 
 namespace SmartHR.Controllers
@@ -22,23 +22,26 @@ namespace SmartHR.Controllers
             int? posteId = null,
             int? statutId = null)
         {
-            ViewData["IdDepartement"] = new SelectList(
-                await _context.Departements.ToListAsync(),
-                "IdDepartement",
-                "Nom",
-                departementId);
+            ViewData["IdDepartement"] = await LookupLists.DepartementsAsync(_context, departementId);
+            ViewData["IdPoste"] = await LookupLists.PostesAsync(_context, posteId);
+            ViewData["IdStatut"] = await LookupLists.StatutsAsync(_context, "Employe", statutId);
+        }
 
-            ViewData["IdPoste"] = new SelectList(
-                await _context.Postes.ToListAsync(),
-                "IdPoste",
-                "Intitule",
-                posteId);
+        // Matricule and Email are UNIQUE in the database: check before saving
+        // so the form shows a message instead of crashing.
+        private async Task CheckUniqueAsync(Employe employe)
+        {
+            if (await _context.Employes.AnyAsync(e =>
+                    e.Matricule == employe.Matricule && e.IdEmploye != employe.IdEmploye))
+            {
+                ModelState.AddModelError(nameof(Employe.Matricule), "Ce matricule est déjà utilisé.");
+            }
 
-            ViewData["IdStatut"] = new SelectList(
-                await _context.Statuts.ToListAsync(),
-                "IdStatut",
-                "Libelle",
-                statutId);
+            if (await _context.Employes.AnyAsync(e =>
+                    e.Email == employe.Email && e.IdEmploye != employe.IdEmploye))
+            {
+                ModelState.AddModelError(nameof(Employe.Email), "Cet email est déjà utilisé.");
+            }
         }
 
         // GET: Employes
@@ -87,6 +90,8 @@ namespace SmartHR.Controllers
             [Bind("Matricule,Nom,Prenom,Email,Telephone,Adresse,DateNaissance,DateEmbauche,Sexe,NiveauEtude,IdDepartement,IdPoste,IdStatut")]
             Employe employe)
         {
+            await CheckUniqueAsync(employe);
+
             if (ModelState.IsValid)
             {
                 _context.Employes.Add(employe);
@@ -132,6 +137,8 @@ namespace SmartHR.Controllers
         {
             if (id != employe.IdEmploye)
                 return NotFound();
+
+            await CheckUniqueAsync(employe);
 
             if (ModelState.IsValid)
             {

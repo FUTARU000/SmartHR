@@ -20,15 +20,15 @@ public class StatutsController : Controller
     }
 
     // GET: STATUTS/Details/5
-    public async Task<IActionResult> Details(int? idstatut)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idstatut == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var statut = await _context.Statuts
-            .FirstOrDefaultAsync(m => m.IdStatut == idstatut);
+            .FirstOrDefaultAsync(m => m.IdStatut == id);
         if (statut == null)
         {
             return NotFound();
@@ -50,6 +50,15 @@ public class StatutsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("IdStatut,Libelle,Domaine,Description")] Statut statut)
     {
+        if (await _context.Statuts.AnyAsync(x =>
+                x.Libelle == statut.Libelle &&
+                x.Domaine == statut.Domaine &&
+                x.IdStatut != statut.IdStatut))
+        {
+            ModelState.AddModelError(nameof(Statut.Libelle),
+                "Ce statut existe déjà pour ce domaine.");
+        }
+
         if (ModelState.IsValid)
         {
             _context.Add(statut);
@@ -60,14 +69,14 @@ public class StatutsController : Controller
     }
 
     // GET: STATUTS/Edit/5
-    public async Task<IActionResult> Edit(int? idstatut)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idstatut == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var statut = await _context.Statuts.FindAsync(idstatut);
+        var statut = await _context.Statuts.FindAsync(id);
         if (statut == null)
         {
             return NotFound();
@@ -80,11 +89,20 @@ public class StatutsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idstatut, [Bind("IdStatut,Libelle,Domaine,Description")] Statut statut)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdStatut,Libelle,Domaine,Description")] Statut statut)
     {
-        if (idstatut != statut.IdStatut)
+        if (id != statut.IdStatut)
         {
             return NotFound();
+        }
+
+        if (await _context.Statuts.AnyAsync(x =>
+                x.Libelle == statut.Libelle &&
+                x.Domaine == statut.Domaine &&
+                x.IdStatut != statut.IdStatut))
+        {
+            ModelState.AddModelError(nameof(Statut.Libelle),
+                "Ce statut existe déjà pour ce domaine.");
         }
 
         if (ModelState.IsValid)
@@ -111,15 +129,15 @@ public class StatutsController : Controller
     }
 
     // GET: STATUTS/Delete/5
-    public async Task<IActionResult> Delete(int? idstatut)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idstatut == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var statut = await _context.Statuts
-            .FirstOrDefaultAsync(m => m.IdStatut == idstatut);
+            .FirstOrDefaultAsync(m => m.IdStatut == id);
         if (statut == null)
         {
             return NotFound();
@@ -131,9 +149,9 @@ public class StatutsController : Controller
     // POST: STATUTS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idstatut)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var statut = await _context.Statuts.FindAsync(idstatut);
+        var statut = await _context.Statuts.FindAsync(id);
         if (statut != null)
         {
             _context.Statuts.Remove(statut);
@@ -143,8 +161,8 @@ public class StatutsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool StatutExists(int? idstatut)
+    private bool StatutExists(int? id)
     {
-        return _context.Statuts.Any(e => e.IdStatut == idstatut);
+        return _context.Statuts.Any(e => e.IdStatut == id);
     }
 }

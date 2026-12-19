@@ -11,14 +11,14 @@
     </div>
     <section class="modern-form-card">
         <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Administrateur information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
-        <form asp-action="Edit" method="post" asp-route-idadministrateur="@Model.IdAdministrateur">
+        <form asp-action="Edit" method="post" asp-route-id="@Model.IdAdministrateur">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="IdAdministrateur" />
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
             <div class="row g-4"><div class="col-md-6"><label asp-for="Nom" class="form-label"></label><input asp-for="Nom" type="text" class="form-control" maxlength="200" placeholder="Enter nom" /><span asp-validation-for="Nom" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="Prenom" class="form-label"></label><input asp-for="Prenom" type="text" class="form-control" maxlength="200" placeholder="Enter prenom" /><span asp-validation-for="Prenom" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" type="email" class="form-control" maxlength="200" placeholder="Enter email" /><span asp-validation-for="Email" class="field-validation"></span></div>
-                    <div class="col-md-6"><label asp-for="MotDePasseHash" class="form-label"></label><textarea asp-for="MotDePasseHash" class="form-control" rows="3" placeholder="Enter mot de passe hash"></textarea><span asp-validation-for="MotDePasseHash" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="MotDePasseHash" class="form-label">Nouveau mot de passe</label><input asp-for="MotDePasseHash" type="password" class="form-control" autocomplete="new-password" value="" data-val="false" placeholder="Leave empty to keep the current password" /><span asp-validation-for="MotDePasseHash" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="DateCreation" class="form-label"></label><input asp-for="DateCreation" type="datetime-local" class="form-control" maxlength="255" placeholder="Enter date creation" /><span asp-validation-for="DateCreation" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="DerniereConnexion" class="form-label"></label><input asp-for="DerniereConnexion" type="datetime-local" class="form-control" maxlength="255" placeholder="Enter derniere connexion" /><span asp-validation-for="DerniereConnexion" class="field-validation"></span></div>
                     <div class="col-md-6"><div class="form-check form-switch mt-2"><input asp-for="EstActif" class="form-check-input" role="switch" /><label asp-for="EstActif" class="form-check-label"></label></div><span asp-validation-for="EstActif" class="field-validation"></span></div></div>

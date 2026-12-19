@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -34,12 +35,15 @@ namespace SmartHR.Models
         public int IdStatut { get; set; }
 
         // Navigation properties
+        [ValidateNever]
         [ForeignKey(nameof(IdCandidat))]
         public Candidat Candidat { get; set; } = null!;
 
+        [ValidateNever]
         [ForeignKey(nameof(IdOffre))]
         public OffreEmploi OffreEmploi { get; set; } = null!;
 
+        [ValidateNever]
         [ForeignKey(nameof(IdStatut))]
         public Statut Statut { get; set; } = null!;
     }

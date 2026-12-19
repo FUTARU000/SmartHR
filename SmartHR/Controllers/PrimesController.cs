@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class PrimesController : Controller
 {
@@ -20,15 +21,15 @@ public class PrimesController : Controller
     }
 
     // GET: PRIMES/Details/5
-    public async Task<IActionResult> Details(int? idprime)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idprime == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var prime = await _context.Primes
-            .FirstOrDefaultAsync(m => m.IdPrime == idprime);
+            .FirstOrDefaultAsync(m => m.IdPrime == id);
         if (prime == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class PrimesController : Controller
     }
 
     // GET: PRIMES/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class PrimesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdPrime,Libelle,Montant,DateAttribution,Description,IdEmploye,Employe")] Prime prime)
+    public async Task<IActionResult> Create([Bind("IdPrime,Libelle,Montant,DateAttribution,Description,IdEmploye")] Prime prime)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class PrimesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(prime);
         return View(prime);
     }
 
     // GET: PRIMES/Edit/5
-    public async Task<IActionResult> Edit(int? idprime)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idprime == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var prime = await _context.Primes.FindAsync(idprime);
+        var prime = await _context.Primes.FindAsync(id);
         if (prime == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(prime);
         return View(prime);
     }
 
@@ -80,9 +84,9 @@ public class PrimesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idprime, [Bind("IdPrime,Libelle,Montant,DateAttribution,Description,IdEmploye,Employe")] Prime prime)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdPrime,Libelle,Montant,DateAttribution,Description,IdEmploye")] Prime prime)
     {
-        if (idprime != prime.IdPrime)
+        if (id != prime.IdPrime)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class PrimesController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(prime);
         return View(prime);
     }
 
     // GET: PRIMES/Delete/5
-    public async Task<IActionResult> Delete(int? idprime)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idprime == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var prime = await _context.Primes
-            .FirstOrDefaultAsync(m => m.IdPrime == idprime);
+            .FirstOrDefaultAsync(m => m.IdPrime == id);
         if (prime == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class PrimesController : Controller
     // POST: PRIMES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idprime)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var prime = await _context.Primes.FindAsync(idprime);
+        var prime = await _context.Primes.FindAsync(id);
         if (prime != null)
         {
             _context.Primes.Remove(prime);
@@ -143,8 +148,14 @@ public class PrimesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool PrimeExists(int? idprime)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Prime? prime)
     {
-        return _context.Primes.Any(e => e.IdPrime == idprime);
+        ViewData["IdEmploye"] = await LookupLists.EmployesAsync(_context, prime?.IdEmploye);
+    }
+
+    private bool PrimeExists(int? id)
+    {
+        return _context.Primes.Any(e => e.IdPrime == id);
     }
 }

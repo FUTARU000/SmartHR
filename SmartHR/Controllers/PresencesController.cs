@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class PresencesController : Controller
 {
@@ -20,15 +21,15 @@ public class PresencesController : Controller
     }
 
     // GET: PRESENCES/Details/5
-    public async Task<IActionResult> Details(int? idpresence)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idpresence == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var presence = await _context.Presences
-            .FirstOrDefaultAsync(m => m.IdPresence == idpresence);
+            .FirstOrDefaultAsync(m => m.IdPresence == id);
         if (presence == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class PresencesController : Controller
     }
 
     // GET: PRESENCES/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,30 +50,41 @@ public class PresencesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdPresence,DatePresence,HeureEntree,HeureSortie,NombreHeures,Commentaire,IdEmploye,IdStatut,Employe,Statut")] Presence presence)
+    public async Task<IActionResult> Create([Bind("IdPresence,DatePresence,HeureEntree,HeureSortie,NombreHeures,Commentaire,IdEmploye,IdStatut")] Presence presence)
     {
+        if (await _context.Presences.AnyAsync(p =>
+                p.IdEmploye == presence.IdEmploye &&
+                p.DatePresence == presence.DatePresence &&
+                p.IdPresence != presence.IdPresence))
+        {
+            ModelState.AddModelError(nameof(Presence.DatePresence),
+                "Cet employé a déjà une présence enregistrée pour cette date.");
+        }
+
         if (ModelState.IsValid)
         {
             _context.Add(presence);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(presence);
         return View(presence);
     }
 
     // GET: PRESENCES/Edit/5
-    public async Task<IActionResult> Edit(int? idpresence)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idpresence == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var presence = await _context.Presences.FindAsync(idpresence);
+        var presence = await _context.Presences.FindAsync(id);
         if (presence == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(presence);
         return View(presence);
     }
 
@@ -80,11 +93,20 @@ public class PresencesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idpresence, [Bind("IdPresence,DatePresence,HeureEntree,HeureSortie,NombreHeures,Commentaire,IdEmploye,IdStatut,Employe,Statut")] Presence presence)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdPresence,DatePresence,HeureEntree,HeureSortie,NombreHeures,Commentaire,IdEmploye,IdStatut")] Presence presence)
     {
-        if (idpresence != presence.IdPresence)
+        if (id != presence.IdPresence)
         {
             return NotFound();
+        }
+
+        if (await _context.Presences.AnyAsync(p =>
+                p.IdEmploye == presence.IdEmploye &&
+                p.DatePresence == presence.DatePresence &&
+                p.IdPresence != presence.IdPresence))
+        {
+            ModelState.AddModelError(nameof(Presence.DatePresence),
+                "Cet employé a déjà une présence enregistrée pour cette date.");
         }
 
         if (ModelState.IsValid)
@@ -107,19 +129,20 @@ public class PresencesController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(presence);
         return View(presence);
     }
 
     // GET: PRESENCES/Delete/5
-    public async Task<IActionResult> Delete(int? idpresence)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idpresence == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var presence = await _context.Presences
-            .FirstOrDefaultAsync(m => m.IdPresence == idpresence);
+            .FirstOrDefaultAsync(m => m.IdPresence == id);
         if (presence == null)
         {
             return NotFound();
@@ -131,9 +154,9 @@ public class PresencesController : Controller
     // POST: PRESENCES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idpresence)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var presence = await _context.Presences.FindAsync(idpresence);
+        var presence = await _context.Presences.FindAsync(id);
         if (presence != null)
         {
             _context.Presences.Remove(presence);
@@ -143,8 +166,15 @@ public class PresencesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool PresenceExists(int? idpresence)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Presence? presence)
     {
-        return _context.Presences.Any(e => e.IdPresence == idpresence);
+        ViewData["IdEmploye"] = await LookupLists.EmployesAsync(_context, presence?.IdEmploye);
+        ViewData["IdStatut"] = await LookupLists.StatutsAsync(_context, "Presence", presence?.IdStatut);
+    }
+
+    private bool PresenceExists(int? id)
+    {
+        return _context.Presences.Any(e => e.IdPresence == id);
     }
 }

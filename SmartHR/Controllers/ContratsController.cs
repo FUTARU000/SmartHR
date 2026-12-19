@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class ContratsController : Controller
 {
@@ -20,15 +21,15 @@ public class ContratsController : Controller
     }
 
     // GET: CONTRATS/Details/5
-    public async Task<IActionResult> Details(int? idcontrat)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idcontrat == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var contrat = await _context.Contrats
-            .FirstOrDefaultAsync(m => m.IdContrat == idcontrat);
+            .FirstOrDefaultAsync(m => m.IdContrat == id);
         if (contrat == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class ContratsController : Controller
     }
 
     // GET: CONTRATS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class ContratsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdContrat,TypeContrat,DateDebut,DateFin,SalaireBase,Description,IdEmploye,IdStatut,Employe,Statut")] Contrat contrat)
+    public async Task<IActionResult> Create([Bind("IdContrat,TypeContrat,DateDebut,DateFin,SalaireBase,Description,IdEmploye,IdStatut")] Contrat contrat)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class ContratsController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(contrat);
         return View(contrat);
     }
 
     // GET: CONTRATS/Edit/5
-    public async Task<IActionResult> Edit(int? idcontrat)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idcontrat == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var contrat = await _context.Contrats.FindAsync(idcontrat);
+        var contrat = await _context.Contrats.FindAsync(id);
         if (contrat == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(contrat);
         return View(contrat);
     }
 
@@ -80,9 +84,9 @@ public class ContratsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idcontrat, [Bind("IdContrat,TypeContrat,DateDebut,DateFin,SalaireBase,Description,IdEmploye,IdStatut,Employe,Statut")] Contrat contrat)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdContrat,TypeContrat,DateDebut,DateFin,SalaireBase,Description,IdEmploye,IdStatut")] Contrat contrat)
     {
-        if (idcontrat != contrat.IdContrat)
+        if (id != contrat.IdContrat)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class ContratsController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(contrat);
         return View(contrat);
     }
 
     // GET: CONTRATS/Delete/5
-    public async Task<IActionResult> Delete(int? idcontrat)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idcontrat == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var contrat = await _context.Contrats
-            .FirstOrDefaultAsync(m => m.IdContrat == idcontrat);
+            .FirstOrDefaultAsync(m => m.IdContrat == id);
         if (contrat == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class ContratsController : Controller
     // POST: CONTRATS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idcontrat)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var contrat = await _context.Contrats.FindAsync(idcontrat);
+        var contrat = await _context.Contrats.FindAsync(id);
         if (contrat != null)
         {
             _context.Contrats.Remove(contrat);
@@ -143,8 +148,15 @@ public class ContratsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool ContratExists(int? idcontrat)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Contrat? contrat)
     {
-        return _context.Contrats.Any(e => e.IdContrat == idcontrat);
+        ViewData["IdEmploye"] = await LookupLists.EmployesAsync(_context, contrat?.IdEmploye);
+        ViewData["IdStatut"] = await LookupLists.StatutsAsync(_context, "Contrat", contrat?.IdStatut);
+    }
+
+    private bool ContratExists(int? id)
+    {
+        return _context.Contrats.Any(e => e.IdContrat == id);
     }
 }

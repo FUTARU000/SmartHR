@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -35,6 +36,7 @@ namespace SmartHR.Models
         public bool EstActif { get; set; }
 
         // Navigation property
+        [ValidateNever]
         public ICollection<JournalAction> JournauxActions { get; set; }
             = new List<JournalAction>();
     }
