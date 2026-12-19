@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class EvaluationsController : Controller
 {
@@ -20,15 +21,15 @@ public class EvaluationsController : Controller
     }
 
     // GET: EVALUATIONS/Details/5
-    public async Task<IActionResult> Details(int? idevaluation)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idevaluation == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var evaluation = await _context.Evaluations
-            .FirstOrDefaultAsync(m => m.IdEvaluation == idevaluation);
+            .FirstOrDefaultAsync(m => m.IdEvaluation == id);
         if (evaluation == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class EvaluationsController : Controller
     }
 
     // GET: EVALUATIONS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class EvaluationsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdEvaluation,DateEvaluation,Note,Commentaire,PointsForts,PointsAmelioration,IdEmploye,IdObjectif,Employe,Objectif")] Evaluation evaluation)
+    public async Task<IActionResult> Create([Bind("IdEvaluation,DateEvaluation,Note,Commentaire,PointsForts,PointsAmelioration,IdEmploye,IdObjectif")] Evaluation evaluation)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class EvaluationsController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(evaluation);
         return View(evaluation);
     }
 
     // GET: EVALUATIONS/Edit/5
-    public async Task<IActionResult> Edit(int? idevaluation)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idevaluation == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var evaluation = await _context.Evaluations.FindAsync(idevaluation);
+        var evaluation = await _context.Evaluations.FindAsync(id);
         if (evaluation == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(evaluation);
         return View(evaluation);
     }
 
@@ -80,9 +84,9 @@ public class EvaluationsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idevaluation, [Bind("IdEvaluation,DateEvaluation,Note,Commentaire,PointsForts,PointsAmelioration,IdEmploye,IdObjectif,Employe,Objectif")] Evaluation evaluation)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdEvaluation,DateEvaluation,Note,Commentaire,PointsForts,PointsAmelioration,IdEmploye,IdObjectif")] Evaluation evaluation)
     {
-        if (idevaluation != evaluation.IdEvaluation)
+        if (id != evaluation.IdEvaluation)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class EvaluationsController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(evaluation);
         return View(evaluation);
     }
 
     // GET: EVALUATIONS/Delete/5
-    public async Task<IActionResult> Delete(int? idevaluation)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idevaluation == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var evaluation = await _context.Evaluations
-            .FirstOrDefaultAsync(m => m.IdEvaluation == idevaluation);
+            .FirstOrDefaultAsync(m => m.IdEvaluation == id);
         if (evaluation == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class EvaluationsController : Controller
     // POST: EVALUATIONS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idevaluation)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var evaluation = await _context.Evaluations.FindAsync(idevaluation);
+        var evaluation = await _context.Evaluations.FindAsync(id);
         if (evaluation != null)
         {
             _context.Evaluations.Remove(evaluation);
@@ -143,8 +148,15 @@ public class EvaluationsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool EvaluationExists(int? idevaluation)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Evaluation? evaluation)
     {
-        return _context.Evaluations.Any(e => e.IdEvaluation == idevaluation);
+        ViewData["IdEmploye"] = await LookupLists.EmployesAsync(_context, evaluation?.IdEmploye);
+        ViewData["IdObjectif"] = await LookupLists.ObjectifsAsync(_context, evaluation?.IdObjectif);
+    }
+
+    private bool EvaluationExists(int? id)
+    {
+        return _context.Evaluations.Any(e => e.IdEvaluation == id);
     }
 }

@@ -59,7 +59,7 @@
         <div class="panel-footer d-flex justify-content-end gap-2">
             <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
             <form asp-action="Delete" method="post">
-                <input type="hidden" name="idcandidat" value="@Model.IdCandidat" />
+                <input type="hidden" name="id" value="@Model.IdCandidat" />
                 <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Delete permanently</button>
             </form>
         </div>

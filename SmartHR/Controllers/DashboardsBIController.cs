@@ -20,15 +20,15 @@ public class DashboardsBIController : Controller
     }
 
     // GET: DASHBOARDBIS/Details/5
-    public async Task<IActionResult> Details(int? iddashboard)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (iddashboard == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var dashboardbi = await _context.DashboardsBI
-            .FirstOrDefaultAsync(m => m.IdDashboard == iddashboard);
+            .FirstOrDefaultAsync(m => m.IdDashboard == id);
         if (dashboardbi == null)
         {
             return NotFound();
@@ -60,14 +60,14 @@ public class DashboardsBIController : Controller
     }
 
     // GET: DASHBOARDBIS/Edit/5
-    public async Task<IActionResult> Edit(int? iddashboard)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (iddashboard == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var dashboardbi = await _context.DashboardsBI.FindAsync(iddashboard);
+        var dashboardbi = await _context.DashboardsBI.FindAsync(id);
         if (dashboardbi == null)
         {
             return NotFound();
@@ -80,9 +80,9 @@ public class DashboardsBIController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? iddashboard, [Bind("IdDashboard,DateCalcul,NombreEmployes,NombreDepartements,NombreCandidatures,NombreRecrutements,NombreAbsences,NombreConges,TauxAbsence,SalaireMoyen,Commentaire")] DashboardBI dashboardbi)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdDashboard,DateCalcul,NombreEmployes,NombreDepartements,NombreCandidatures,NombreRecrutements,NombreAbsences,NombreConges,TauxAbsence,SalaireMoyen,Commentaire")] DashboardBI dashboardbi)
     {
-        if (iddashboard != dashboardbi.IdDashboard)
+        if (id != dashboardbi.IdDashboard)
         {
             return NotFound();
         }
@@ -111,15 +111,15 @@ public class DashboardsBIController : Controller
     }
 
     // GET: DASHBOARDBIS/Delete/5
-    public async Task<IActionResult> Delete(int? iddashboard)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (iddashboard == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var dashboardbi = await _context.DashboardsBI
-            .FirstOrDefaultAsync(m => m.IdDashboard == iddashboard);
+            .FirstOrDefaultAsync(m => m.IdDashboard == id);
         if (dashboardbi == null)
         {
             return NotFound();
@@ -131,9 +131,9 @@ public class DashboardsBIController : Controller
     // POST: DASHBOARDBIS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? iddashboard)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var dashboardbi = await _context.DashboardsBI.FindAsync(iddashboard);
+        var dashboardbi = await _context.DashboardsBI.FindAsync(id);
         if (dashboardbi != null)
         {
             _context.DashboardsBI.Remove(dashboardbi);
@@ -143,8 +143,8 @@ public class DashboardsBIController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool DashboardBIExists(int? iddashboard)
+    private bool DashboardBIExists(int? id)
     {
-        return _context.DashboardsBI.Any(e => e.IdDashboard == iddashboard);
+        return _context.DashboardsBI.Any(e => e.IdDashboard == id);
     }
 }

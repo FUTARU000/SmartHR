@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class JournauxActionsController : Controller
 {
@@ -20,15 +21,15 @@ public class JournauxActionsController : Controller
     }
 
     // GET: JOURNALACTIONS/Details/5
-    public async Task<IActionResult> Details(int? idjournal)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idjournal == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var journalaction = await _context.JournauxActions
-            .FirstOrDefaultAsync(m => m.IdJournal == idjournal);
+            .FirstOrDefaultAsync(m => m.IdJournal == id);
         if (journalaction == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class JournauxActionsController : Controller
     }
 
     // GET: JOURNALACTIONS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class JournauxActionsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdJournal,ActionEffectuee,TableConcernee,IdEnregistrement,Description,DateAction,AdresseIP,IdAdministrateur,Administrateur")] JournalAction journalaction)
+    public async Task<IActionResult> Create([Bind("IdJournal,ActionEffectuee,TableConcernee,IdEnregistrement,Description,DateAction,AdresseIP,IdAdministrateur")] JournalAction journalaction)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class JournauxActionsController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(journalaction);
         return View(journalaction);
     }
 
     // GET: JOURNALACTIONS/Edit/5
-    public async Task<IActionResult> Edit(int? idjournal)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idjournal == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var journalaction = await _context.JournauxActions.FindAsync(idjournal);
+        var journalaction = await _context.JournauxActions.FindAsync(id);
         if (journalaction == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(journalaction);
         return View(journalaction);
     }
 
@@ -80,9 +84,9 @@ public class JournauxActionsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idjournal, [Bind("IdJournal,ActionEffectuee,TableConcernee,IdEnregistrement,Description,DateAction,AdresseIP,IdAdministrateur,Administrateur")] JournalAction journalaction)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdJournal,ActionEffectuee,TableConcernee,IdEnregistrement,Description,DateAction,AdresseIP,IdAdministrateur")] JournalAction journalaction)
     {
-        if (idjournal != journalaction.IdJournal)
+        if (id != journalaction.IdJournal)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class JournauxActionsController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(journalaction);
         return View(journalaction);
     }
 
     // GET: JOURNALACTIONS/Delete/5
-    public async Task<IActionResult> Delete(int? idjournal)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idjournal == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var journalaction = await _context.JournauxActions
-            .FirstOrDefaultAsync(m => m.IdJournal == idjournal);
+            .FirstOrDefaultAsync(m => m.IdJournal == id);
         if (journalaction == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class JournauxActionsController : Controller
     // POST: JOURNALACTIONS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idjournal)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var journalaction = await _context.JournauxActions.FindAsync(idjournal);
+        var journalaction = await _context.JournauxActions.FindAsync(id);
         if (journalaction != null)
         {
             _context.JournauxActions.Remove(journalaction);
@@ -143,8 +148,14 @@ public class JournauxActionsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool JournalActionExists(int? idjournal)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(JournalAction? journalaction)
     {
-        return _context.JournauxActions.Any(e => e.IdJournal == idjournal);
+        ViewData["IdAdministrateur"] = await LookupLists.AdministrateursAsync(_context, journalaction?.IdAdministrateur);
+    }
+
+    private bool JournalActionExists(int? id)
+    {
+        return _context.JournauxActions.Any(e => e.IdJournal == id);
     }
 }

@@ -20,15 +20,15 @@ public class AnalysesCVController : Controller
     }
 
     // GET: ANALYSECVS/Details/5
-    public async Task<IActionResult> Details(int? idanalysecv)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idanalysecv == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var analysecv = await _context.AnalysesCV
-            .FirstOrDefaultAsync(m => m.IdAnalyseCV == idanalysecv);
+            .FirstOrDefaultAsync(m => m.IdAnalyseCV == id);
         if (analysecv == null)
         {
             return NotFound();
@@ -60,14 +60,14 @@ public class AnalysesCVController : Controller
     }
 
     // GET: ANALYSECVS/Edit/5
-    public async Task<IActionResult> Edit(int? idanalysecv)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idanalysecv == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var analysecv = await _context.AnalysesCV.FindAsync(idanalysecv);
+        var analysecv = await _context.AnalysesCV.FindAsync(id);
         if (analysecv == null)
         {
             return NotFound();
@@ -80,9 +80,9 @@ public class AnalysesCVController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idanalysecv, [Bind("IdAnalyseCV,DateAnalyse,CompetencesDetectees,FormationsDetectees,ExperiencesDetectees,ResumeCV,ScoreCorrespondance,ResultatAnalyse")] AnalyseCV analysecv)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdAnalyseCV,DateAnalyse,CompetencesDetectees,FormationsDetectees,ExperiencesDetectees,ResumeCV,ScoreCorrespondance,ResultatAnalyse")] AnalyseCV analysecv)
     {
-        if (idanalysecv != analysecv.IdAnalyseCV)
+        if (id != analysecv.IdAnalyseCV)
         {
             return NotFound();
         }
@@ -111,15 +111,15 @@ public class AnalysesCVController : Controller
     }
 
     // GET: ANALYSECVS/Delete/5
-    public async Task<IActionResult> Delete(int? idanalysecv)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idanalysecv == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var analysecv = await _context.AnalysesCV
-            .FirstOrDefaultAsync(m => m.IdAnalyseCV == idanalysecv);
+            .FirstOrDefaultAsync(m => m.IdAnalyseCV == id);
         if (analysecv == null)
         {
             return NotFound();
@@ -131,9 +131,9 @@ public class AnalysesCVController : Controller
     // POST: ANALYSECVS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idanalysecv)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var analysecv = await _context.AnalysesCV.FindAsync(idanalysecv);
+        var analysecv = await _context.AnalysesCV.FindAsync(id);
         if (analysecv != null)
         {
             _context.AnalysesCV.Remove(analysecv);
@@ -143,8 +143,8 @@ public class AnalysesCVController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool AnalyseCVExists(int? idanalysecv)
+    private bool AnalyseCVExists(int? id)
     {
-        return _context.AnalysesCV.Any(e => e.IdAnalyseCV == idanalysecv);
+        return _context.AnalysesCV.Any(e => e.IdAnalyseCV == id);
     }
 }

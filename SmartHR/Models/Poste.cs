@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -26,6 +27,7 @@ namespace SmartHR.Models
         [Required]
         public int IdDepartement { get; set; }
 
+        [ValidateNever]
         [ForeignKey("IdDepartement")]
         public Departement Departement { get; set; } = null!;
     }

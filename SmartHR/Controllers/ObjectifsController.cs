@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class ObjectifsController : Controller
 {
@@ -20,15 +21,15 @@ public class ObjectifsController : Controller
     }
 
     // GET: OBJECTIFS/Details/5
-    public async Task<IActionResult> Details(int? idobjectif)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idobjectif == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var objectif = await _context.Objectifs
-            .FirstOrDefaultAsync(m => m.IdObjectif == idobjectif);
+            .FirstOrDefaultAsync(m => m.IdObjectif == id);
         if (objectif == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class ObjectifsController : Controller
     }
 
     // GET: OBJECTIFS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class ObjectifsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdObjectif,Titre,Description,DateDebut,DateFin,PourcentageProgression,IdEmploye,IdStatut,Employe,Statut")] Objectif objectif)
+    public async Task<IActionResult> Create([Bind("IdObjectif,Titre,Description,DateDebut,DateFin,PourcentageProgression,IdEmploye,IdStatut")] Objectif objectif)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class ObjectifsController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(objectif);
         return View(objectif);
     }
 
     // GET: OBJECTIFS/Edit/5
-    public async Task<IActionResult> Edit(int? idobjectif)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idobjectif == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var objectif = await _context.Objectifs.FindAsync(idobjectif);
+        var objectif = await _context.Objectifs.FindAsync(id);
         if (objectif == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(objectif);
         return View(objectif);
     }
 
@@ -80,9 +84,9 @@ public class ObjectifsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idobjectif, [Bind("IdObjectif,Titre,Description,DateDebut,DateFin,PourcentageProgression,IdEmploye,IdStatut,Employe,Statut")] Objectif objectif)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdObjectif,Titre,Description,DateDebut,DateFin,PourcentageProgression,IdEmploye,IdStatut")] Objectif objectif)
     {
-        if (idobjectif != objectif.IdObjectif)
+        if (id != objectif.IdObjectif)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class ObjectifsController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(objectif);
         return View(objectif);
     }
 
     // GET: OBJECTIFS/Delete/5
-    public async Task<IActionResult> Delete(int? idobjectif)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idobjectif == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var objectif = await _context.Objectifs
-            .FirstOrDefaultAsync(m => m.IdObjectif == idobjectif);
+            .FirstOrDefaultAsync(m => m.IdObjectif == id);
         if (objectif == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class ObjectifsController : Controller
     // POST: OBJECTIFS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idobjectif)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var objectif = await _context.Objectifs.FindAsync(idobjectif);
+        var objectif = await _context.Objectifs.FindAsync(id);
         if (objectif != null)
         {
             _context.Objectifs.Remove(objectif);
@@ -143,8 +148,15 @@ public class ObjectifsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool ObjectifExists(int? idobjectif)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Objectif? objectif)
     {
-        return _context.Objectifs.Any(e => e.IdObjectif == idobjectif);
+        ViewData["IdEmploye"] = await LookupLists.EmployesAsync(_context, objectif?.IdEmploye);
+        ViewData["IdStatut"] = await LookupLists.StatutsAsync(_context, "Objectif", objectif?.IdStatut);
+    }
+
+    private bool ObjectifExists(int? id)
+    {
+        return _context.Objectifs.Any(e => e.IdObjectif == id);
     }
 }

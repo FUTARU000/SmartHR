@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -31,6 +32,7 @@ namespace SmartHR.Models
         public int? IdAdministrateur { get; set; }
 
         // Navigation property
+        [ValidateNever]
         [ForeignKey(nameof(IdAdministrateur))]
         public Administrateur? Administrateur { get; set; }
     }

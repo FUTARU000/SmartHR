@@ -11,7 +11,7 @@
     </div>
     <section class="modern-form-card">
         <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Presence information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
-        <form asp-action="Edit" method="post" asp-route-idpresence="@Model.IdPresence">
+        <form asp-action="Edit" method="post" asp-route-id="@Model.IdPresence">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="IdPresence" />
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
@@ -20,8 +20,8 @@
                     <div class="col-md-6"><label asp-for="HeureSortie" class="form-label"></label><input asp-for="HeureSortie" type="time" class="form-control" placeholder="Enter heure sortie" /><span asp-validation-for="HeureSortie" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="NombreHeures" class="form-label"></label><input asp-for="NombreHeures" type="number" class="form-control" step="0.01" placeholder="Enter nombre heures" /><span asp-validation-for="NombreHeures" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="Commentaire" class="form-label"></label><textarea asp-for="Commentaire" class="form-control" rows="3" placeholder="Enter commentaire"></textarea><span asp-validation-for="Commentaire" class="field-validation"></span></div>
-                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label"></label><input asp-for="IdEmploye" type="number" class="form-control" step="1" maxlength="300" placeholder="Enter id employe" /><span asp-validation-for="IdEmploye" class="field-validation"></span></div>
-                    <div class="col-md-6"><label asp-for="IdStatut" class="form-label"></label><input asp-for="IdStatut" type="number" class="form-control" step="1" placeholder="Enter id statut" /><span asp-validation-for="IdStatut" class="field-validation"></span></div></div>
+                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label">Employé</label><select asp-for="IdEmploye" class="form-select" asp-items="ViewBag.IdEmploye"><option value="">-- Choisir --</option></select><span asp-validation-for="IdEmploye" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdStatut" class="form-label">Statut</label><select asp-for="IdStatut" class="form-select" asp-items="ViewBag.IdStatut"><option value="">-- Choisir --</option></select><span asp-validation-for="IdStatut" class="field-validation"></span></div></div>
             <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
         </form>
     </section>

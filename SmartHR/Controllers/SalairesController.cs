@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class SalairesController : Controller
 {
@@ -20,15 +21,15 @@ public class SalairesController : Controller
     }
 
     // GET: SALAIRES/Details/5
-    public async Task<IActionResult> Details(int? idsalaire)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idsalaire == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var salaire = await _context.Salaires
-            .FirstOrDefaultAsync(m => m.IdSalaire == idsalaire);
+            .FirstOrDefaultAsync(m => m.IdSalaire == id);
         if (salaire == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class SalairesController : Controller
     }
 
     // GET: SALAIRES/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class SalairesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,Retenues,DatePaiement,Commentaire,IdEmploye,Employe")] Salaire salaire)
+    public async Task<IActionResult> Create([Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,Retenues,DatePaiement,Commentaire,IdEmploye")] Salaire salaire)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class SalairesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(salaire);
         return View(salaire);
     }
 
     // GET: SALAIRES/Edit/5
-    public async Task<IActionResult> Edit(int? idsalaire)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idsalaire == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var salaire = await _context.Salaires.FindAsync(idsalaire);
+        var salaire = await _context.Salaires.FindAsync(id);
         if (salaire == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(salaire);
         return View(salaire);
     }
 
@@ -80,9 +84,9 @@ public class SalairesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idsalaire, [Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,Retenues,DatePaiement,Commentaire,IdEmploye,Employe")] Salaire salaire)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,Retenues,DatePaiement,Commentaire,IdEmploye")] Salaire salaire)
     {
-        if (idsalaire != salaire.IdSalaire)
+        if (id != salaire.IdSalaire)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class SalairesController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(salaire);
         return View(salaire);
     }
 
     // GET: SALAIRES/Delete/5
-    public async Task<IActionResult> Delete(int? idsalaire)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idsalaire == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var salaire = await _context.Salaires
-            .FirstOrDefaultAsync(m => m.IdSalaire == idsalaire);
+            .FirstOrDefaultAsync(m => m.IdSalaire == id);
         if (salaire == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class SalairesController : Controller
     // POST: SALAIRES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idsalaire)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var salaire = await _context.Salaires.FindAsync(idsalaire);
+        var salaire = await _context.Salaires.FindAsync(id);
         if (salaire != null)
         {
             _context.Salaires.Remove(salaire);
@@ -143,8 +148,14 @@ public class SalairesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool SalaireExists(int? idsalaire)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Salaire? salaire)
     {
-        return _context.Salaires.Any(e => e.IdSalaire == idsalaire);
+        ViewData["IdEmploye"] = await LookupLists.EmployesAsync(_context, salaire?.IdEmploye);
+    }
+
+    private bool SalaireExists(int? id)
+    {
+        return _context.Salaires.Any(e => e.IdSalaire == id);
     }
 }

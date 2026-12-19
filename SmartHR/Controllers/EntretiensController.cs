@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class EntretiensController : Controller
 {
@@ -20,15 +21,15 @@ public class EntretiensController : Controller
     }
 
     // GET: ENTRETIENS/Details/5
-    public async Task<IActionResult> Details(int? identretien)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (identretien == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var entretien = await _context.Entretiens
-            .FirstOrDefaultAsync(m => m.IdEntretien == identretien);
+            .FirstOrDefaultAsync(m => m.IdEntretien == id);
         if (entretien == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class EntretiensController : Controller
     }
 
     // GET: ENTRETIENS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class EntretiensController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdEntretien,DateEntretien,TypeEntretien,Lieu,Evaluation,Resultat,IdCandidature,Candidature")] Entretien entretien)
+    public async Task<IActionResult> Create([Bind("IdEntretien,DateEntretien,TypeEntretien,Lieu,Evaluation,Resultat,IdCandidature")] Entretien entretien)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class EntretiensController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(entretien);
         return View(entretien);
     }
 
     // GET: ENTRETIENS/Edit/5
-    public async Task<IActionResult> Edit(int? identretien)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (identretien == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var entretien = await _context.Entretiens.FindAsync(identretien);
+        var entretien = await _context.Entretiens.FindAsync(id);
         if (entretien == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(entretien);
         return View(entretien);
     }
 
@@ -80,9 +84,9 @@ public class EntretiensController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? identretien, [Bind("IdEntretien,DateEntretien,TypeEntretien,Lieu,Evaluation,Resultat,IdCandidature,Candidature")] Entretien entretien)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdEntretien,DateEntretien,TypeEntretien,Lieu,Evaluation,Resultat,IdCandidature")] Entretien entretien)
     {
-        if (identretien != entretien.IdEntretien)
+        if (id != entretien.IdEntretien)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class EntretiensController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(entretien);
         return View(entretien);
     }
 
     // GET: ENTRETIENS/Delete/5
-    public async Task<IActionResult> Delete(int? identretien)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (identretien == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var entretien = await _context.Entretiens
-            .FirstOrDefaultAsync(m => m.IdEntretien == identretien);
+            .FirstOrDefaultAsync(m => m.IdEntretien == id);
         if (entretien == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class EntretiensController : Controller
     // POST: ENTRETIENS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? identretien)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var entretien = await _context.Entretiens.FindAsync(identretien);
+        var entretien = await _context.Entretiens.FindAsync(id);
         if (entretien != null)
         {
             _context.Entretiens.Remove(entretien);
@@ -143,8 +148,14 @@ public class EntretiensController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool EntretienExists(int? identretien)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Entretien? entretien)
     {
-        return _context.Entretiens.Any(e => e.IdEntretien == identretien);
+        ViewData["IdCandidature"] = await LookupLists.CandidaturesAsync(_context, entretien?.IdCandidature);
+    }
+
+    private bool EntretienExists(int? id)
+    {
+        return _context.Entretiens.Any(e => e.IdEntretien == id);
     }
 }

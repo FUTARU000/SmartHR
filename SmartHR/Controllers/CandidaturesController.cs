@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class CandidaturesController : Controller
 {
@@ -20,15 +21,15 @@ public class CandidaturesController : Controller
     }
 
     // GET: CANDIDATURES/Details/5
-    public async Task<IActionResult> Details(int? idcandidature)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idcandidature == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var candidature = await _context.Candidatures
-            .FirstOrDefaultAsync(m => m.IdCandidature == idcandidature);
+            .FirstOrDefaultAsync(m => m.IdCandidature == id);
         if (candidature == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class CandidaturesController : Controller
     }
 
     // GET: CANDIDATURES/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class CandidaturesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdCandidature,DateCandidature,CheminCV,LettreMotivation,Commentaire,IdCandidat,IdOffre,IdStatut,Candidat,OffreEmploi,Statut")] Candidature candidature)
+    public async Task<IActionResult> Create([Bind("IdCandidature,DateCandidature,CheminCV,LettreMotivation,Commentaire,IdCandidat,IdOffre,IdStatut")] Candidature candidature)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class CandidaturesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(candidature);
         return View(candidature);
     }
 
     // GET: CANDIDATURES/Edit/5
-    public async Task<IActionResult> Edit(int? idcandidature)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idcandidature == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var candidature = await _context.Candidatures.FindAsync(idcandidature);
+        var candidature = await _context.Candidatures.FindAsync(id);
         if (candidature == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(candidature);
         return View(candidature);
     }
 
@@ -80,9 +84,9 @@ public class CandidaturesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idcandidature, [Bind("IdCandidature,DateCandidature,CheminCV,LettreMotivation,Commentaire,IdCandidat,IdOffre,IdStatut,Candidat,OffreEmploi,Statut")] Candidature candidature)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdCandidature,DateCandidature,CheminCV,LettreMotivation,Commentaire,IdCandidat,IdOffre,IdStatut")] Candidature candidature)
     {
-        if (idcandidature != candidature.IdCandidature)
+        if (id != candidature.IdCandidature)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class CandidaturesController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(candidature);
         return View(candidature);
     }
 
     // GET: CANDIDATURES/Delete/5
-    public async Task<IActionResult> Delete(int? idcandidature)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idcandidature == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var candidature = await _context.Candidatures
-            .FirstOrDefaultAsync(m => m.IdCandidature == idcandidature);
+            .FirstOrDefaultAsync(m => m.IdCandidature == id);
         if (candidature == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class CandidaturesController : Controller
     // POST: CANDIDATURES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idcandidature)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var candidature = await _context.Candidatures.FindAsync(idcandidature);
+        var candidature = await _context.Candidatures.FindAsync(id);
         if (candidature != null)
         {
             _context.Candidatures.Remove(candidature);
@@ -143,8 +148,16 @@ public class CandidaturesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool CandidatureExists(int? idcandidature)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(Candidature? candidature)
     {
-        return _context.Candidatures.Any(e => e.IdCandidature == idcandidature);
+        ViewData["IdCandidat"] = await LookupLists.CandidatsAsync(_context, candidature?.IdCandidat);
+        ViewData["IdOffre"] = await LookupLists.OffresEmploiAsync(_context, candidature?.IdOffre);
+        ViewData["IdStatut"] = await LookupLists.StatutsAsync(_context, "Candidature", candidature?.IdStatut);
+    }
+
+    private bool CandidatureExists(int? id)
+    {
+        return _context.Candidatures.Any(e => e.IdCandidature == id);
     }
 }

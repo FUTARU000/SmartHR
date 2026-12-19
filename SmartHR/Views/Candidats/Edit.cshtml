@@ -11,7 +11,7 @@
     </div>
     <section class="modern-form-card">
         <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Candidat information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
-        <form asp-action="Edit" method="post" asp-route-idcandidat="@Model.IdCandidat">
+        <form asp-action="Edit" method="post" asp-route-id="@Model.IdCandidat">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="IdCandidat" />
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>

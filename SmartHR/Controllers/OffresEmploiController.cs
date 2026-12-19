@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
+using SmartHR.Helpers;
 
 public class OffresEmploiController : Controller
 {
@@ -20,15 +21,15 @@ public class OffresEmploiController : Controller
     }
 
     // GET: OFFREEMPLOIS/Details/5
-    public async Task<IActionResult> Details(int? idoffre)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idoffre == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var offreemploi = await _context.OffresEmploi
-            .FirstOrDefaultAsync(m => m.IdOffre == idoffre);
+            .FirstOrDefaultAsync(m => m.IdOffre == id);
         if (offreemploi == null)
         {
             return NotFound();
@@ -38,8 +39,9 @@ public class OffresEmploiController : Controller
     }
 
     // GET: OFFREEMPLOIS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        await LoadLookupsAsync(null);
         return View();
     }
 
@@ -48,7 +50,7 @@ public class OffresEmploiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,DateLimite,IdDepartement,IdStatut,Departement,Statut")] OffreEmploi offreemploi)
+    public async Task<IActionResult> Create([Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,DateLimite,IdDepartement,IdStatut")] OffreEmploi offreemploi)
     {
         if (ModelState.IsValid)
         {
@@ -56,22 +58,24 @@ public class OffresEmploiController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(offreemploi);
         return View(offreemploi);
     }
 
     // GET: OFFREEMPLOIS/Edit/5
-    public async Task<IActionResult> Edit(int? idoffre)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idoffre == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var offreemploi = await _context.OffresEmploi.FindAsync(idoffre);
+        var offreemploi = await _context.OffresEmploi.FindAsync(id);
         if (offreemploi == null)
         {
             return NotFound();
         }
+        await LoadLookupsAsync(offreemploi);
         return View(offreemploi);
     }
 
@@ -80,9 +84,9 @@ public class OffresEmploiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idoffre, [Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,DateLimite,IdDepartement,IdStatut,Departement,Statut")] OffreEmploi offreemploi)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,DateLimite,IdDepartement,IdStatut")] OffreEmploi offreemploi)
     {
-        if (idoffre != offreemploi.IdOffre)
+        if (id != offreemploi.IdOffre)
         {
             return NotFound();
         }
@@ -107,19 +111,20 @@ public class OffresEmploiController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        await LoadLookupsAsync(offreemploi);
         return View(offreemploi);
     }
 
     // GET: OFFREEMPLOIS/Delete/5
-    public async Task<IActionResult> Delete(int? idoffre)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idoffre == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var offreemploi = await _context.OffresEmploi
-            .FirstOrDefaultAsync(m => m.IdOffre == idoffre);
+            .FirstOrDefaultAsync(m => m.IdOffre == id);
         if (offreemploi == null)
         {
             return NotFound();
@@ -131,9 +136,9 @@ public class OffresEmploiController : Controller
     // POST: OFFREEMPLOIS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idoffre)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var offreemploi = await _context.OffresEmploi.FindAsync(idoffre);
+        var offreemploi = await _context.OffresEmploi.FindAsync(id);
         if (offreemploi != null)
         {
             _context.OffresEmploi.Remove(offreemploi);
@@ -143,8 +148,15 @@ public class OffresEmploiController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool OffreEmploiExists(int? idoffre)
+    // Fills the dropdown lists used by the Create/Edit forms.
+    private async Task LoadLookupsAsync(OffreEmploi? offreemploi)
     {
-        return _context.OffresEmploi.Any(e => e.IdOffre == idoffre);
+        ViewData["IdDepartement"] = await LookupLists.DepartementsAsync(_context, offreemploi?.IdDepartement);
+        ViewData["IdStatut"] = await LookupLists.StatutsAsync(_context, "Offre", offreemploi?.IdStatut);
+    }
+
+    private bool OffreEmploiExists(int? id)
+    {
+        return _context.OffresEmploi.Any(e => e.IdOffre == id);
     }
 }

@@ -20,15 +20,15 @@ public class CandidatsController : Controller
     }
 
     // GET: CANDIDATS/Details/5
-    public async Task<IActionResult> Details(int? idcandidat)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idcandidat == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var candidat = await _context.Candidats
-            .FirstOrDefaultAsync(m => m.IdCandidat == idcandidat);
+            .FirstOrDefaultAsync(m => m.IdCandidat == id);
         if (candidat == null)
         {
             return NotFound();
@@ -60,14 +60,14 @@ public class CandidatsController : Controller
     }
 
     // GET: CANDIDATS/Edit/5
-    public async Task<IActionResult> Edit(int? idcandidat)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idcandidat == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var candidat = await _context.Candidats.FindAsync(idcandidat);
+        var candidat = await _context.Candidats.FindAsync(id);
         if (candidat == null)
         {
             return NotFound();
@@ -80,9 +80,9 @@ public class CandidatsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idcandidat, [Bind("IdCandidat,Nom,Prenom,Email,Telephone,Adresse,NiveauEtude,AnneesExperience")] Candidat candidat)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdCandidat,Nom,Prenom,Email,Telephone,Adresse,NiveauEtude,AnneesExperience")] Candidat candidat)
     {
-        if (idcandidat != candidat.IdCandidat)
+        if (id != candidat.IdCandidat)
         {
             return NotFound();
         }
@@ -111,15 +111,15 @@ public class CandidatsController : Controller
     }
 
     // GET: CANDIDATS/Delete/5
-    public async Task<IActionResult> Delete(int? idcandidat)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idcandidat == null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var candidat = await _context.Candidats
-            .FirstOrDefaultAsync(m => m.IdCandidat == idcandidat);
+            .FirstOrDefaultAsync(m => m.IdCandidat == id);
         if (candidat == null)
         {
             return NotFound();
@@ -131,9 +131,9 @@ public class CandidatsController : Controller
     // POST: CANDIDATS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idcandidat)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var candidat = await _context.Candidats.FindAsync(idcandidat);
+        var candidat = await _context.Candidats.FindAsync(id);
         if (candidat != null)
         {
             _context.Candidats.Remove(candidat);
@@ -143,8 +143,8 @@ public class CandidatsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private bool CandidatExists(int? idcandidat)
+    private bool CandidatExists(int? id)
     {
-        return _context.Candidats.Any(e => e.IdCandidat == idcandidat);
+        return _context.Candidats.Any(e => e.IdCandidat == id);
     }
 }
