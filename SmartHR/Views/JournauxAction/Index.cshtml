@@ -1,0 +1,77 @@
+@model IEnumerable<SmartHR.Models.JournalAction>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ActionEffectuee)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TableConcernee)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdEnregistrement)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DateAction)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AdresseIP)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdAdministrateur)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Administrateur)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.ActionEffectuee)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.TableConcernee)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.IdEnregistrement)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DateAction)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.AdresseIP)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.IdAdministrateur)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Administrateur)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.IdJournal">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.IdJournal">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.IdJournal">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

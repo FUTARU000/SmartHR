@@ -1,0 +1,31 @@
+@model SmartHR.Models.AnalyseCV
+
+@{
+    ViewData["Title"] = "Create Analyses C V";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / ANALYSES C V</span><h1>Create Analyse C V</h1><p>Enter the information to create a new record.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-clipboard2-plus"></i></div><div><h2>Analyse C V information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="DateAnalyse" class="form-label"></label><input asp-for="DateAnalyse" type="datetime-local" class="form-control" placeholder="Enter date analyse" /><span asp-validation-for="DateAnalyse" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="CompetencesDetectees" class="form-label"></label><textarea asp-for="CompetencesDetectees" class="form-control" rows="3" placeholder="Enter competences detectees"></textarea><span asp-validation-for="CompetencesDetectees" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="FormationsDetectees" class="form-label"></label><input asp-for="FormationsDetectees" type="text" class="form-control" placeholder="Enter formations detectees" /><span asp-validation-for="FormationsDetectees" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="ExperiencesDetectees" class="form-label"></label><input asp-for="ExperiencesDetectees" type="text" class="form-control" placeholder="Enter experiences detectees" /><span asp-validation-for="ExperiencesDetectees" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="ResumeCV" class="form-label"></label><textarea asp-for="ResumeCV" class="form-control" rows="3" placeholder="Enter resume c v"></textarea><span asp-validation-for="ResumeCV" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="ScoreCorrespondance" class="form-label"></label><input asp-for="ScoreCorrespondance" type="number" class="form-control" step="0.01" placeholder="Enter score correspondance" /><span asp-validation-for="ScoreCorrespondance" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="ResultatAnalyse" class="form-label"></label><textarea asp-for="ResultatAnalyse" class="form-control" rows="3" placeholder="Enter resultat analyse"></textarea><span asp-validation-for="ResultatAnalyse" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

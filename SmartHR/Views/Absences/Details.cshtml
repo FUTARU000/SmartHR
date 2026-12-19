@@ -1,0 +1,58 @@
+@model SmartHR.Models.Absence
+@{
+    ViewData["Title"] = "Absences Details";
+}
+
+<div class="modern-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / MANAGEMENT</span>
+            <h1>Absences Details</h1>
+            <p>Review the complete information for this record.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="Edit" asp-route-idabsence="@Model.IdAbsence" class="btn-modern-primary"><i class="bi bi-pencil"></i> Edit</a>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+        </div>
+    </div>
+
+    <section class="modern-panel">
+        <div class="panel-heading">
+            <div><h2>Record information</h2><p>Record ID: #@Model.IdAbsence</p></div>
+            <span class="badge text-bg-light">Details</span>
+        </div>
+        <dl class="modern-details-grid">
+        <div class="detail-item">
+            <dt>Id Absence</dt>
+            <dd>@Html.DisplayFor(model => model.IdAbsence)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Debut</dt>
+            <dd>@Html.DisplayFor(model => model.DateDebut)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Fin</dt>
+            <dd>@Html.DisplayFor(model => model.DateFin)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Type Absence</dt>
+            <dd>@Html.DisplayFor(model => model.TypeAbsence)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Motif</dt>
+            <dd>@Html.DisplayFor(model => model.Motif)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Justificatif</dt>
+            <dd>@Html.DisplayFor(model => model.Justificatif)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Employe</dt>
+            <dd>@Html.DisplayFor(model => model.IdEmploye)</dd>
+        </div>
+        </dl>
+        <div class="panel-footer">
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+        </div>
+    </section>
+</div>

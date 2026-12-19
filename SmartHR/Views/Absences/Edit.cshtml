@@ -1,0 +1,30 @@
+@model SmartHR.Models.Absence
+
+@{
+    ViewData["Title"] = "Edit Absences";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / ABSENCES</span><h1>Edit Absence</h1><p>Update the selected record details.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Absence information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Edit" method="post" asp-route-idabsence="@Model.IdAbsence">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdAbsence" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="DateDebut" class="form-label"></label><input asp-for="DateDebut" type="date" class="form-control" placeholder="Enter date debut" /><span asp-validation-for="DateDebut" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateFin" class="form-label"></label><input asp-for="DateFin" type="date" class="form-control" placeholder="Enter date fin" /><span asp-validation-for="DateFin" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="TypeAbsence" class="form-label"></label><input asp-for="TypeAbsence" type="text" class="form-control" maxlength="100" placeholder="Enter type absence" /><span asp-validation-for="TypeAbsence" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Motif" class="form-label"></label><textarea asp-for="Motif" class="form-control" rows="3" placeholder="Enter motif"></textarea><span asp-validation-for="Motif" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Justificatif" class="form-label"></label><textarea asp-for="Justificatif" class="form-control" rows="3" placeholder="Enter justificatif"></textarea><span asp-validation-for="Justificatif" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label"></label><input asp-for="IdEmploye" type="number" class="form-control" step="1" maxlength="500" placeholder="Enter id employe" /><span asp-validation-for="IdEmploye" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

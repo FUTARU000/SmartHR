@@ -1,0 +1,75 @@
+@model SmartHR.Models.OffreEmploi
+@{
+    ViewData["Title"] = "Delete Offres Emploi";
+}
+
+<div class="modern-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / MANAGEMENT</span>
+            <h1>Delete Offres Emploi</h1>
+            <p>Confirm whether you want to permanently delete this record.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+
+    <section class="modern-panel">
+        <div class="panel-heading">
+            <div><h2>Confirm deletion</h2><p>Review the record before confirming.</p></div>
+            <span class="badge text-bg-danger">Deletion</span>
+        </div>
+        <div class="alert alert-warning m-4" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            This action cannot be undone. Are you sure you want to delete this record?
+        </div>
+        <dl class="modern-details-grid">
+        <div class="detail-item">
+            <dt>Id Offre</dt>
+            <dd>@Html.DisplayFor(model => model.IdOffre)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Titre</dt>
+            <dd>@Html.DisplayFor(model => model.Titre)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Description</dt>
+            <dd>@Html.DisplayFor(model => model.Description)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Competences Requises</dt>
+            <dd>@Html.DisplayFor(model => model.CompetencesRequises)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Niveau Experience</dt>
+            <dd>@Html.DisplayFor(model => model.NiveauExperience)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Type Contrat</dt>
+            <dd>@Html.DisplayFor(model => model.TypeContrat)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Publication</dt>
+            <dd>@Html.DisplayFor(model => model.DatePublication)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Limite</dt>
+            <dd>@Html.DisplayFor(model => model.DateLimite)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Departement</dt>
+            <dd>@Html.DisplayFor(model => model.IdDepartement)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Statut</dt>
+            <dd>@Html.DisplayFor(model => model.IdStatut)</dd>
+        </div>
+        </dl>
+        <div class="panel-footer d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="idoffre" value="@Model.IdOffre" />
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Delete permanently</button>
+            </form>
+        </div>
+    </section>
+</div>

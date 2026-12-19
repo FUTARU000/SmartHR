@@ -1,0 +1,32 @@
+@model SmartHR.Models.Salaire
+
+@{
+    ViewData["Title"] = "Create Salaires";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / SALAIRES</span><h1>Create Salaire</h1><p>Enter the information to create a new record.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-clipboard2-plus"></i></div><div><h2>Salaire information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="Mois" class="form-label"></label><input asp-for="Mois" type="number" class="form-control" step="1" placeholder="Enter mois" /><span asp-validation-for="Mois" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Annee" class="form-label"></label><input asp-for="Annee" type="number" class="form-control" step="1" placeholder="Enter annee" /><span asp-validation-for="Annee" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="SalaireBrut" class="form-label"></label><input asp-for="SalaireBrut" type="number" class="form-control" step="0.01" placeholder="Enter salaire brut" /><span asp-validation-for="SalaireBrut" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="SalaireNet" class="form-label"></label><input asp-for="SalaireNet" type="number" class="form-control" step="0.01" placeholder="Enter salaire net" /><span asp-validation-for="SalaireNet" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Retenues" class="form-label"></label><input asp-for="Retenues" type="number" class="form-control" step="0.01" placeholder="Enter retenues" /><span asp-validation-for="Retenues" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DatePaiement" class="form-label"></label><input asp-for="DatePaiement" type="date" class="form-control" placeholder="Enter date paiement" /><span asp-validation-for="DatePaiement" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Commentaire" class="form-label"></label><textarea asp-for="Commentaire" class="form-control" rows="3" placeholder="Enter commentaire"></textarea><span asp-validation-for="Commentaire" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label"></label><input asp-for="IdEmploye" type="number" class="form-control" step="1" maxlength="300" placeholder="Enter id employe" /><span asp-validation-for="IdEmploye" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

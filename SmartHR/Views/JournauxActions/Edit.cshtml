@@ -1,0 +1,31 @@
+@model SmartHR.Models.JournalAction
+
+@{
+    ViewData["Title"] = "Edit Journaux Actions";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / JOURNAUX ACTIONS</span><h1>Edit Journal Action</h1><p>Update the selected record details.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Journal Action information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Edit" method="post" asp-route-idjournal="@Model.IdJournal">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdJournal" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="ActionEffectuee" class="form-label"></label><textarea asp-for="ActionEffectuee" class="form-control" rows="3" placeholder="Enter action effectuee"></textarea><span asp-validation-for="ActionEffectuee" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="TableConcernee" class="form-label"></label><textarea asp-for="TableConcernee" class="form-control" rows="3" placeholder="Enter table concernee"></textarea><span asp-validation-for="TableConcernee" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdEnregistrement" class="form-label"></label><input asp-for="IdEnregistrement" type="number" class="form-control" step="1" maxlength="300" placeholder="Enter id enregistrement" /><span asp-validation-for="IdEnregistrement" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description"></textarea><span asp-validation-for="Description" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateAction" class="form-label"></label><input asp-for="DateAction" type="datetime-local" class="form-control" maxlength="2000" placeholder="Enter date action" /><span asp-validation-for="DateAction" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="AdresseIP" class="form-label"></label><textarea asp-for="AdresseIP" class="form-control" rows="3" placeholder="Enter adresse i p"></textarea><span asp-validation-for="AdresseIP" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdAdministrateur" class="form-label"></label><input asp-for="IdAdministrateur" type="number" class="form-control" step="1" maxlength="100" placeholder="Enter id administrateur" /><span asp-validation-for="IdAdministrateur" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

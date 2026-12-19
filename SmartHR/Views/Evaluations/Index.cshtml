@@ -1,0 +1,72 @@
+@model IEnumerable<SmartHR.Models.Evaluation>
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Evaluations";
+    var records = Model?.ToList() ?? new List<SmartHR.Models.Evaluation>();
+}
+
+<div class="modern-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / MANAGEMENT</span>
+            <h1>Evaluations</h1>
+            <p>Manage, review and maintain your evaluations records.</p>
+        </div>
+        <a asp-action="Create" class="btn-modern-primary"><i class="bi bi-plus-lg"></i> Add Evaluation</a>
+    </div>
+
+    <div class="modern-stat-grid">
+        <div class="modern-stat-card">
+            <span class="stat-icon"><i class="bi bi-collection"></i></span>
+            <div><span class="stat-label">Total records</span><strong>@records.Count</strong></div>
+        </div>
+        <div class="modern-stat-card">
+            <span class="stat-icon"><i class="bi bi-calendar3"></i></span>
+            <div><span class="stat-label">Module</span><strong>Evaluation</strong></div>
+        </div>
+    </div>
+
+    <section class="modern-panel">
+        <div class="panel-heading">
+            <div><h2>Evaluations directory</h2><p>Browse and manage registered records.</p></div>
+            <div class="table-search"><i class="bi bi-search"></i><input type="search" id="tableSearch" placeholder="Search records..." /></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table modern-table" id="recordsTable">
+                <thead><tr><th class="id-column">ID</th><th>Date Evaluation</th><th>Note</th><th>Commentaire</th><th>Points Forts</th><th>Points Amelioration</th><th>Id Employe</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var e in records)
+                {
+                    <tr>
+                        <td class="id-column"><span class="record-id">#@e.IdEvaluation</span></td>
+                        <td>@($"{e.DateEvaluation:dd/MM/yyyy}")</td><td>@($"{e.Note:N2}")</td><td>@(e.Commentaire?.ToString() ?? "—")</td><td>@(e.PointsForts?.ToString() ?? "—")</td><td>@(e.PointsAmelioration?.ToString() ?? "—")</td><td>@e.IdEmploye.ToString()</td>
+                        <td><div class="row-actions">
+                            <a asp-action="Details" asp-route-id="@e.IdEvaluation" class="icon-action" title="Details"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@e.IdEvaluation" class="icon-action" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@e.IdEvaluation" class="icon-action danger" title="Delete"><i class="bi bi-trash3"></i></a>
+                        </div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="panel-footer"><span>@records.Count records</span><span>SmartHR management system</span></div>
+        @if (!records.Any())
+        {
+            <div class="modern-empty"><i class="bi bi-inbox"></i><h3>No records yet</h3><p>Create your first evaluation record to get started.</p><a asp-action="Create" class="btn-modern-primary">Add first record</a></div>
+        }
+    </section>
+</div>
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+ const input=document.getElementById('tableSearch');
+ const rows=document.querySelectorAll('#recordsTable tbody tr');
+ if(input) input.addEventListener('input',function() {
+  const q=this.value.toLowerCase();
+  rows.forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none');
+ });
+});
+</script>
+}

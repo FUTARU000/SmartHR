@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-welcome mb-4">
+    <div>
+        <h3>Welcome to SmartHR 👋</h3>
+        <p>Here is what's happening in your organization today.</p>
+    </div>
+    <span class="dashboard-date">
+        <i class="bi bi-calendar3"></i>
+        @DateTime.Now.ToString("dd MMMM yyyy")
+    </span>
+</div>
+
+<!-- Statistics -->
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="bi bi-people"></i>
+            </div>
+            <p>Total Employees</p>
+            <h3>--</h3>
+            <small>Registered employees</small>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <p>Departments</p>
+            <h3>--</h3>
+            <small>Organization departments</small>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <p>Leave Requests</p>
+            <h3>--</h3>
+            <small>Registered requests</small>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <p>Applications</p>
+            <h3>--</h3>
+            <small>Recruitment applications</small>
+        </div>
+    </div>
+
+</div>
+
+<!-- Main dashboard content -->
+<div class="row g-4">
+
+    <div class="col-lg-8">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <div>
+                    <h5>HR Overview</h5>
+                    <p>Organization statistics</p>
+                </div>
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+
+            <div class="empty-chart">
+                <i class="bi bi-bar-chart"></i>
+                <p>HR analytics will appear here</p>
+                <small>Charts will be connected to database data later.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <div>
+                    <h5>Quick Access</h5>
+                    <p>Frequently used modules</p>
+                </div>
+            </div>
+
+            <div class="quick-links">
+
+                <a asp-controller="Employes" asp-action="Index">
+                    <i class="bi bi-people"></i>
+                    <span>Manage Employees</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Departements" asp-action="Index">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Manage Departments</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Conges" asp-action="Index">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>Manage Leaves</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Candidatures" asp-action="Index">
+                    <i class="bi bi-send"></i>
+                    <span>Applications</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-panel mt-4">
+    <div class="panel-header">
+        <div>
+            <h5>Recent Activities</h5>
+            <p>Latest operations in SmartHR</p>
+        </div>
+        <a asp-controller="JournauxActions" asp-action="Index"
+           class="btn btn-outline-primary btn-sm">
+            View All
+        </a>
+    </div>
+
+    <div class="empty-activity">
+        <i class="bi bi-clock-history"></i>
+        <p>Activity records will appear here.</p>
+    </div>
+</div>

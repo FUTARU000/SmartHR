@@ -1,0 +1,29 @@
+@model SmartHR.Models.Poste
+
+@{
+    ViewData["Title"] = "Create Postes";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / POSTES</span><h1>Create Poste</h1><p>Enter the information to create a new record.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-clipboard2-plus"></i></div><div><h2>Poste information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="Intitule" class="form-label"></label><input asp-for="Intitule" type="text" class="form-control" maxlength="150" placeholder="Enter intitule" /><span asp-validation-for="Intitule" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description"></textarea><span asp-validation-for="Description" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="SalaireMin" class="form-label"></label><input asp-for="SalaireMin" type="number" class="form-control" step="0.01" maxlength="500" placeholder="Enter salaire min" /><span asp-validation-for="SalaireMin" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="SalaireMax" class="form-label"></label><input asp-for="SalaireMax" type="number" class="form-control" step="0.01" placeholder="Enter salaire max" /><span asp-validation-for="SalaireMax" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdDepartement" class="form-label"></label><input asp-for="IdDepartement" type="number" class="form-control" step="1" placeholder="Enter id departement" /><span asp-validation-for="IdDepartement" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

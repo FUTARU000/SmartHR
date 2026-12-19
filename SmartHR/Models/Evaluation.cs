@@ -1,0 +1,42 @@
+﻿
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace SmartHR.Models
+{
+    [Table("Evaluation")]
+    public class Evaluation
+    {
+        [Key]
+        public int IdEvaluation { get; set; }
+
+        [Required]
+        public DateOnly DateEvaluation { get; set; }
+
+        [Required]
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal Note { get; set; }
+
+        [StringLength(1000)]
+        public string? Commentaire { get; set; }
+
+        [StringLength(1000)]
+        public string? PointsForts { get; set; }
+
+        [StringLength(1000)]
+        public string? PointsAmelioration { get; set; }
+
+        // Foreign keys
+        [Required]
+        public int IdEmploye { get; set; }
+
+        public int? IdObjectif { get; set; }
+
+        // Navigation properties
+        [ForeignKey(nameof(IdEmploye))]
+        public Employe Employe { get; set; } = null!;
+
+        [ForeignKey(nameof(IdObjectif))]
+        public Objectif? Objectif { get; set; }
+    }
+}

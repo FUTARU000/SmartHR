@@ -1,0 +1,370 @@
+[
+  {
+    "controller": "AbsencesController",
+    "folder": "Absences",
+    "model": "Absence",
+    "key": "IdAbsence",
+    "route_parameter": "idabsence",
+    "scalar_fields": [
+      "IdAbsence",
+      "DateDebut",
+      "DateFin",
+      "TypeAbsence",
+      "Motif",
+      "Justificatif",
+      "IdEmploye"
+    ]
+  },
+  {
+    "controller": "AdministrateursController",
+    "folder": "Administrateurs",
+    "model": "Administrateur",
+    "key": "IdAdministrateur",
+    "route_parameter": "idadministrateur",
+    "scalar_fields": [
+      "IdAdministrateur",
+      "Nom",
+      "Prenom",
+      "Email",
+      "MotDePasseHash",
+      "DateCreation",
+      "DerniereConnexion",
+      "EstActif"
+    ]
+  },
+  {
+    "controller": "AnalysesCVController",
+    "folder": "AnalysesCV",
+    "model": "AnalyseCV",
+    "key": "IdAnalyseCV",
+    "route_parameter": "idanalysecv",
+    "scalar_fields": [
+      "IdAnalyseCV",
+      "DateAnalyse",
+      "CompetencesDetectees",
+      "FormationsDetectees",
+      "ExperiencesDetectees",
+      "ResumeCV",
+      "ScoreCorrespondance",
+      "ResultatAnalyse"
+    ]
+  },
+  {
+    "controller": "CandidatsController",
+    "folder": "Candidats",
+    "model": "Candidat",
+    "key": "IdCandidat",
+    "route_parameter": "idcandidat",
+    "scalar_fields": [
+      "IdCandidat",
+      "Nom",
+      "Prenom",
+      "Email",
+      "Telephone",
+      "Adresse",
+      "NiveauEtude",
+      "AnneesExperience"
+    ]
+  },
+  {
+    "controller": "CandidaturesController",
+    "folder": "Candidatures",
+    "model": "Candidature",
+    "key": "IdCandidature",
+    "route_parameter": "idcandidature",
+    "scalar_fields": [
+      "IdCandidature",
+      "DateCandidature",
+      "CheminCV",
+      "LettreMotivation",
+      "Commentaire",
+      "IdCandidat",
+      "IdOffre",
+      "IdStatut"
+    ]
+  },
+  {
+    "controller": "CongesController",
+    "folder": "Conges",
+    "model": "Conge",
+    "key": "IdConge",
+    "route_parameter": "idconge",
+    "scalar_fields": [
+      "IdConge",
+      "TypeConge",
+      "DateDebut",
+      "DateFin",
+      "Motif",
+      "DateDemande",
+      "IdEmploye",
+      "IdStatut"
+    ]
+  },
+  {
+    "controller": "ContratsController",
+    "folder": "Contrats",
+    "model": "Contrat",
+    "key": "IdContrat",
+    "route_parameter": "idcontrat",
+    "scalar_fields": [
+      "IdContrat",
+      "TypeContrat",
+      "DateDebut",
+      "DateFin",
+      "SalaireBase",
+      "Description",
+      "IdEmploye",
+      "IdStatut"
+    ]
+  },
+  {
+    "controller": "DashboardsBIController",
+    "folder": "DashboardsBI",
+    "model": "DashboardBI",
+    "key": "IdDashboard",
+    "route_parameter": "iddashboard",
+    "scalar_fields": [
+      "IdDashboard",
+      "DateCalcul",
+      "NombreEmployes",
+      "NombreDepartements",
+      "NombreCandidatures",
+      "NombreRecrutements",
+      "NombreAbsences",
+      "NombreConges",
+      "TauxAbsence",
+      "SalaireMoyen",
+      "Commentaire"
+    ]
+  },
+  {
+    "controller": "DepartementsController",
+    "folder": "Departements",
+    "model": "Departement",
+    "key": "IdDepartement",
+    "route_parameter": "id",
+    "scalar_fields": [
+      "IdDepartement",
+      "Nom",
+      "Description",
+      "DateCreation"
+    ]
+  },
+  {
+    "controller": "EmployesController",
+    "folder": "Employes",
+    "model": "Employe",
+    "key": "IdEmploye",
+    "route_parameter": "id",
+    "scalar_fields": [
+      "IdEmploye",
+      "Matricule",
+      "Nom",
+      "Prenom",
+      "Email",
+      "Telephone",
+      "Adresse",
+      "DateNaissance",
+      "DateEmbauche",
+      "Sexe",
+      "NiveauEtude",
+      "IdDepartement",
+      "IdPoste",
+      "IdStatut",
+      "DateCreation"
+    ]
+  },
+  {
+    "controller": "EntretiensController",
+    "folder": "Entretiens",
+    "model": "Entretien",
+    "key": "IdEntretien",
+    "route_parameter": "identretien",
+    "scalar_fields": [
+      "IdEntretien",
+      "DateEntretien",
+      "TypeEntretien",
+      "Lieu",
+      "Evaluation",
+      "Resultat",
+      "IdCandidature"
+    ]
+  },
+  {
+    "controller": "EvaluationsController",
+    "folder": "Evaluations",
+    "model": "Evaluation",
+    "key": "IdEvaluation",
+    "route_parameter": "idevaluation",
+    "scalar_fields": [
+      "IdEvaluation",
+      "DateEvaluation",
+      "Note",
+      "Commentaire",
+      "PointsForts",
+      "PointsAmelioration",
+      "IdEmploye",
+      "IdObjectif"
+    ]
+  },
+  {
+    "controller": "JournauxActionsController",
+    "folder": "JournauxActions",
+    "model": "JournalAction",
+    "key": "IdJournal",
+    "route_parameter": "idjournal",
+    "scalar_fields": [
+      "IdJournal",
+      "ActionEffectuee",
+      "TableConcernee",
+      "IdEnregistrement",
+      "Description",
+      "DateAction",
+      "AdresseIP",
+      "IdAdministrateur"
+    ]
+  },
+  {
+    "controller": "ObjectifsController",
+    "folder": "Objectifs",
+    "model": "Objectif",
+    "key": "IdObjectif",
+    "route_parameter": "idobjectif",
+    "scalar_fields": [
+      "IdObjectif",
+      "Titre",
+      "Description",
+      "DateDebut",
+      "DateFin",
+      "PourcentageProgression",
+      "IdEmploye",
+      "IdStatut"
+    ]
+  },
+  {
+    "controller": "OffresEmploiController",
+    "folder": "OffresEmploi",
+    "model": "OffreEmploi",
+    "key": "IdOffre",
+    "route_parameter": "idoffre",
+    "scalar_fields": [
+      "IdOffre",
+      "Titre",
+      "Description",
+      "CompetencesRequises",
+      "NiveauExperience",
+      "TypeContrat",
+      "DatePublication",
+      "DateLimite",
+      "IdDepartement",
+      "IdStatut"
+    ]
+  },
+  {
+    "controller": "PostesController",
+    "folder": "Postes",
+    "model": "Poste",
+    "key": "IdPoste",
+    "route_parameter": "idposte",
+    "scalar_fields": [
+      "IdPoste",
+      "Intitule",
+      "Description",
+      "SalaireMin",
+      "SalaireMax",
+      "IdDepartement"
+    ]
+  },
+  {
+    "controller": "PredictionsIAController",
+    "folder": "PredictionsIA",
+    "model": "PredictionIA",
+    "key": "IdPrediction",
+    "route_parameter": "idprediction",
+    "scalar_fields": [
+      "IdPrediction",
+      "DatePrediction",
+      "Score",
+      "NiveauRisque",
+      "Resultat",
+      "Recommandation",
+      "VersionModele",
+      "IdEmploye"
+    ]
+  },
+  {
+    "controller": "PresencesController",
+    "folder": "Presences",
+    "model": "Presence",
+    "key": "IdPresence",
+    "route_parameter": "idpresence",
+    "scalar_fields": [
+      "IdPresence",
+      "DatePresence",
+      "HeureEntree",
+      "HeureSortie",
+      "NombreHeures",
+      "Commentaire",
+      "IdEmploye",
+      "IdStatut"
+    ]
+  },
+  {
+    "controller": "PrimesController",
+    "folder": "Primes",
+    "model": "Prime",
+    "key": "IdPrime",
+    "route_parameter": "idprime",
+    "scalar_fields": [
+      "IdPrime",
+      "Libelle",
+      "Montant",
+      "DateAttribution",
+      "Description",
+      "IdEmploye"
+    ]
+  },
+  {
+    "controller": "SalairesController",
+    "folder": "Salaires",
+    "model": "Salaire",
+    "key": "IdSalaire",
+    "route_parameter": "idsalaire",
+    "scalar_fields": [
+      "IdSalaire",
+      "Mois",
+      "Annee",
+      "SalaireBrut",
+      "SalaireNet",
+      "Retenues",
+      "DatePaiement",
+      "Commentaire",
+      "IdEmploye"
+    ]
+  },
+  {
+    "controller": "StatutsController",
+    "folder": "Statuts",
+    "model": "Statut",
+    "key": "IdStatut",
+    "route_parameter": "idstatut",
+    "scalar_fields": [
+      "IdStatut",
+      "Libelle",
+      "Domaine",
+      "Description"
+    ]
+  },
+  {
+    "controller": "TypesPredictionController",
+    "folder": "TypesPrediction",
+    "model": "TypePrediction",
+    "key": "IdTypePrediction",
+    "route_parameter": "idtypeprediction",
+    "scalar_fields": [
+      "IdTypePrediction",
+      "Nom",
+      "Description"
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+@using System.Security.Claims
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="dropdown smarthr-account-menu">
+        <button class="smarthr-account-trigger dropdown-toggle"
+                type="button"
+                id="adminAccountDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+            <span class="smarthr-account-avatar"><i class="bi bi-person-fill"></i></span>
+            <span class="smarthr-account-text">
+                <strong>@(User.Identity.Name ?? "SmartHR Admin")</strong>
+                <small>HR Manager</small>
+            </span>
+            <i class="bi bi-chevron-down smarthr-account-chevron"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end smarthr-account-dropdown"
+            aria-labelledby="adminAccountDropdown">
+            <li class="smarthr-account-summary">
+                <strong>@(User.Identity.Name ?? "SmartHR Admin")</strong>
+                <small>@User.FindFirst(ClaimTypes.Email)?.Value</small>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item smarthr-logout-item">
+                        <i class="bi bi-box-arrow-right"></i><span>Log out</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}

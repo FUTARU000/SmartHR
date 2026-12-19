@@ -1,0 +1,44 @@
+INTEGRATION INSTRUCTIONS
+
+1. Copy the Views and wwwroot folders into the project root and merge them.
+   This adds:
+   Views/Shared/Partials/_AdminAccountMenu.cshtml
+   wwwroot/css/smarthr-purple-beige.css
+
+2. Open Views/Shared/_Layout.cshtml.
+
+3. In the <head>, after the existing Bootstrap/site/SmartHR CSS links, add:
+   <link rel="stylesheet" href="~/css/smarthr-purple-beige.css" asp-append-version="true" />
+
+4. Find the top-right header/navbar area where the Administrator label or account
+   button currently appears. Replace that account label/button with:
+   <partial name="Partials/_AdminAccountMenu" />
+
+   If the header is inside Views/Shared/_Layout.cshtml, the partial path above
+   resolves to Views/Shared/Partials/_AdminAccountMenu.cshtml.
+
+5. Make sure Bootstrap 5 bundle JavaScript is loaded in _Layout.cshtml before
+   </body>. The dropdown requires it:
+   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+6. AccountController must contain the existing POST Logout action:
+   [Authorize]
+   [HttpPost]
+   [ValidateAntiForgeryToken]
+   public async Task<IActionResult> Logout()
+   {
+       await HttpContext.SignOutAsync(
+           CookieAuthenticationDefaults.AuthenticationScheme);
+       return RedirectToAction(nameof(Login));
+   }
+
+7. Build and run:
+   dotnet build
+   dotnet run
+
+The Administrator button opens a dropdown containing the signed-in user's name,
+email and a POST Log out action. The logout form includes an anti-forgery token.
+
+This package intentionally does not replace _Layout.cshtml, because your existing
+layout contains your project navigation and module links. Add the partial at the
+existing Administrator/profile location to preserve that navigation.

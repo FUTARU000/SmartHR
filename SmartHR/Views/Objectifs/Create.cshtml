@@ -1,0 +1,31 @@
+@model SmartHR.Models.Objectif
+
+@{
+    ViewData["Title"] = "Create Objectifs";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / OBJECTIFS</span><h1>Create Objectif</h1><p>Enter the information to create a new record.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-clipboard2-plus"></i></div><div><h2>Objectif information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="Titre" class="form-label"></label><input asp-for="Titre" type="text" class="form-control" maxlength="150" placeholder="Enter titre" /><span asp-validation-for="Titre" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description"></textarea><span asp-validation-for="Description" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateDebut" class="form-label"></label><input asp-for="DateDebut" type="date" class="form-control" maxlength="1000" placeholder="Enter date debut" /><span asp-validation-for="DateDebut" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateFin" class="form-label"></label><input asp-for="DateFin" type="date" class="form-control" placeholder="Enter date fin" /><span asp-validation-for="DateFin" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="PourcentageProgression" class="form-label"></label><input asp-for="PourcentageProgression" type="number" class="form-control" step="0.01" placeholder="Enter pourcentage progression" /><span asp-validation-for="PourcentageProgression" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label"></label><input asp-for="IdEmploye" type="number" class="form-control" step="1" placeholder="Enter id employe" /><span asp-validation-for="IdEmploye" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdStatut" class="form-label"></label><input asp-for="IdStatut" type="number" class="form-control" step="1" placeholder="Enter id statut" /><span asp-validation-for="IdStatut" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

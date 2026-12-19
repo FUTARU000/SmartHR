@@ -1,0 +1,371 @@
+@model SmartHR.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Connexion";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in | SmartHR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <!-- Keep the login page self-contained so it cannot lose its design if another stylesheet is missing. -->
+    <style>
+        :root {
+            --purple-dark: #38204F;
+            --purple: #563477;
+            --lavender: #8062A1;
+            --cream: #F4EFE5;
+            --beige: #E8DDCC;
+            --charcoal: #302B32;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            min-height: 100%;
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--charcoal);
+            background: var(--cream);
+        }
+
+        .smart-login {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(420px, .95fr);
+            background: var(--cream);
+        }
+
+        .smart-login-brand {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(34px, 5vw, 72px);
+            color: var(--cream);
+            background: linear-gradient(145deg, #38204F 0%, #493064 48%, #563477 100%);
+        }
+
+        .smart-login-brand::before,
+        .smart-login-brand::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            border: 1px solid rgba(244,239,229,.15);
+            border-radius: 50%;
+        }
+
+        .smart-login-brand::before {
+            width: 650px; height: 650px;
+            right: -300px; top: 5%;
+        }
+
+        .smart-login-brand::after {
+            width: 450px; height: 450px;
+            right: -190px; top: 23%;
+        }
+
+        .smart-login-logo {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            font-size: 1.5rem;
+            font-weight: 750;
+            letter-spacing: -.4px;
+        }
+
+        .smart-login-logo-icon {
+            width: 48px; height: 48px;
+            display: grid; place-items: center;
+            border-radius: 14px;
+            color: var(--cream);
+            background: var(--lavender);
+            font-size: 1.4rem;
+        }
+
+        .smart-login-brand-copy {
+            max-width: 570px;
+            margin: auto 0;
+            padding: 70px 0;
+        }
+
+        .smart-login-kicker {
+            margin-bottom: 17px;
+            color: #D8C6E8;
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+        }
+
+        .smart-login-brand h1 {
+            margin: 0 0 22px;
+            color: var(--cream);
+            font-size: clamp(2.6rem, 4.5vw, 4.6rem);
+            font-weight: 780;
+            line-height: 1.08;
+            letter-spacing: -2.5px;
+        }
+
+        .smart-login-brand-copy p {
+            max-width: 470px;
+            margin: 0;
+            color: #E8DDCC;
+            font-size: 1.08rem;
+            line-height: 1.8;
+        }
+
+        .smart-login-footer {
+            color: #D8C6E8;
+            font-size: .82rem;
+        }
+
+        .smart-login-form-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 34px;
+            background: linear-gradient(135deg, #F4EFE5 0%, #F0E7D9 100%);
+        }
+
+        .smart-login-card {
+            width: min(100%, 455px);
+            padding: clamp(30px, 4vw, 46px);
+            border: 1px solid #E1D4C2;
+            border-top: 5px solid var(--purple);
+            border-radius: 20px;
+            background: #FBF8F2;
+            box-shadow: 0 22px 65px rgba(56,32,79,.13);
+        }
+
+        .smart-login-card .smart-login-kicker {
+            margin-bottom: 10px;
+            color: var(--purple);
+        }
+
+        .smart-login-card h2 {
+            margin: 0 0 9px;
+            color: var(--charcoal);
+            font-size: 2rem;
+            font-weight: 760;
+            letter-spacing: -.8px;
+        }
+
+        .smart-login-subtitle {
+            margin: 0 0 30px;
+            color: #716675;
+            line-height: 1.6;
+        }
+
+        .smart-login-card .form-label {
+            margin-bottom: 8px;
+            color: var(--charcoal);
+            font-size: .9rem;
+            font-weight: 700;
+        }
+
+        .smart-login-input {
+            position: relative;
+        }
+
+        .smart-login-input > i {
+            position: absolute;
+            z-index: 2;
+            top: 50%;
+            left: 16px;
+            transform: translateY(-50%);
+            color: var(--purple);
+            font-size: 1.05rem;
+        }
+
+        .smart-login-input .form-control {
+            min-height: 54px;
+            padding: 12px 15px 12px 47px;
+            border: 1px solid #DCCDB8;
+            border-radius: 10px;
+            background: var(--cream);
+            color: var(--charcoal);
+            box-shadow: none;
+        }
+
+        .smart-login-input .form-control::placeholder {
+            color: #938A91;
+        }
+
+        .smart-login-input .form-control:focus {
+            border-color: var(--lavender);
+            background: #FBF8F2;
+            box-shadow: 0 0 0 .22rem rgba(128,98,161,.17);
+        }
+
+        .smart-login-card .form-check {
+            margin: 18px 0 25px;
+        }
+
+        .smart-login-card .form-check-input:checked {
+            border-color: var(--purple);
+            background-color: var(--purple);
+        }
+
+        .smart-login-card .form-check-label {
+            color: #5F5662;
+            font-size: .9rem;
+        }
+
+        .smart-login-submit {
+            min-height: 54px;
+            width: 100%;
+            border: 0;
+            border-radius: 10px;
+            background: var(--purple);
+            color: var(--cream);
+            font-weight: 750;
+            font-size: .98rem;
+            box-shadow: 0 8px 20px rgba(86,52,119,.2);
+            transition: background .18s ease, transform .18s ease;
+        }
+
+        .smart-login-submit:hover {
+            background: var(--lavender);
+            color: var(--cream);
+            transform: translateY(-1px);
+        }
+
+        .smart-login-security {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 25px;
+            color: #716675;
+            font-size: .8rem;
+        }
+
+        .smart-login-security i { color: var(--purple); }
+
+        .smart-login-validation {
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            border: 1px solid #D9B9C4;
+            border-radius: 9px;
+            background: #F2E4E8;
+            color: #7B263B;
+            font-size: .88rem;
+        }
+
+        .smart-login-validation:empty { display: none; }
+        .smart-login-validation ul { margin: 0; padding-left: 18px; }
+        .smart-login-card .field-validation-error {
+            display: block;
+            margin-top: 5px;
+            color: #7B263B;
+            font-size: .8rem;
+        }
+
+        .smart-login-mobile-logo { display: none; }
+
+        @@media (max-width: 900px) {
+            .smart-login { grid-template-columns: 1fr; }
+            .smart-login-brand { display: none; }
+            .smart-login-form-side {
+                min-height: 100vh;
+                padding: 28px 18px;
+            }
+            .smart-login-card { padding: 32px 26px; }
+            .smart-login-mobile-logo {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                margin-bottom: 28px;
+                color: var(--purple);
+                font-size: 1.2rem;
+                font-weight: 750;
+            }
+            .smart-login-mobile-logo .smart-login-logo-icon {
+                width: 40px; height: 40px;
+                color: var(--cream);
+                background: var(--purple);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="smart-login">
+        <section class="smart-login-brand">
+            <div class="smart-login-logo">
+                <span class="smart-login-logo-icon"><i class="bi bi-buildings"></i></span>
+                <span>SmartHR</span>
+            </div>
+
+            <div class="smart-login-brand-copy">
+                <div class="smart-login-kicker">Human Resources Management</div>
+                <h1>People first.<br />Progress together.</h1>
+                <p>One workspace to manage your people, recruitment, attendance, performance and HR insights.</p>
+            </div>
+
+            <div class="smart-login-footer">© @DateTime.Now.Year SmartHR. All rights reserved.</div>
+        </section>
+
+        <section class="smart-login-form-side">
+            <div class="smart-login-card">
+                <div class="smart-login-mobile-logo">
+                    <span class="smart-login-logo-icon"><i class="bi bi-buildings"></i></span>
+                    <span>SmartHR</span>
+                </div>
+
+                <div class="smart-login-kicker">Administrator access</div>
+                <h2>Welcome back</h2>
+                <p class="smart-login-subtitle">Sign in to continue to your SmartHR workspace.</p>
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="smart-login-validation"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <div class="smart-login-input">
+                            <i class="bi bi-envelope"></i>
+                            <input asp-for="Email" class="form-control"
+                                   placeholder="admin@company.com" autocomplete="username" />
+                        </div>
+                        <span asp-validation-for="Email" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <div class="smart-login-input">
+                            <i class="bi bi-lock"></i>
+                            <input asp-for="Password" class="form-control"
+                                   placeholder="Enter your password" autocomplete="current-password" />
+                        </div>
+                        <span asp-validation-for="Password" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="smart-login-submit">
+                        Sign in <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </form>
+
+                <div class="smart-login-security">
+                    <i class="bi bi-shield-lock"></i>
+                    <span>Secure administrator authentication</span>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

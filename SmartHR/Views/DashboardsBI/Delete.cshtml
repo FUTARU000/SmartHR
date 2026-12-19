@@ -1,0 +1,79 @@
+@model SmartHR.Models.DashboardBI
+@{
+    ViewData["Title"] = "Delete Dashboards B I";
+}
+
+<div class="modern-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / MANAGEMENT</span>
+            <h1>Delete Dashboards B I</h1>
+            <p>Confirm whether you want to permanently delete this record.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+
+    <section class="modern-panel">
+        <div class="panel-heading">
+            <div><h2>Confirm deletion</h2><p>Review the record before confirming.</p></div>
+            <span class="badge text-bg-danger">Deletion</span>
+        </div>
+        <div class="alert alert-warning m-4" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            This action cannot be undone. Are you sure you want to delete this record?
+        </div>
+        <dl class="modern-details-grid">
+        <div class="detail-item">
+            <dt>Id Dashboard</dt>
+            <dd>@Html.DisplayFor(model => model.IdDashboard)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Calcul</dt>
+            <dd>@Html.DisplayFor(model => model.DateCalcul)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Nombre Employes</dt>
+            <dd>@Html.DisplayFor(model => model.NombreEmployes)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Nombre Departements</dt>
+            <dd>@Html.DisplayFor(model => model.NombreDepartements)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Nombre Candidatures</dt>
+            <dd>@Html.DisplayFor(model => model.NombreCandidatures)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Nombre Recrutements</dt>
+            <dd>@Html.DisplayFor(model => model.NombreRecrutements)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Nombre Absences</dt>
+            <dd>@Html.DisplayFor(model => model.NombreAbsences)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Nombre Conges</dt>
+            <dd>@Html.DisplayFor(model => model.NombreConges)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Taux Absence</dt>
+            <dd>@Html.DisplayFor(model => model.TauxAbsence)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Salaire Moyen</dt>
+            <dd>@Html.DisplayFor(model => model.SalaireMoyen)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Commentaire</dt>
+            <dd>@Html.DisplayFor(model => model.Commentaire)</dd>
+        </div>
+        </dl>
+        <div class="panel-footer d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="iddashboard" value="@Model.IdDashboard" />
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Delete permanently</button>
+            </form>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,27 @@
+@model SmartHR.Models.Statut
+
+@{
+    ViewData["Title"] = "Edit Statuts";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / STATUTS</span><h1>Edit Statut</h1><p>Update the selected record details.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Statut information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Edit" method="post" asp-route-idstatut="@Model.IdStatut">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdStatut" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="Libelle" class="form-label"></label><input asp-for="Libelle" type="text" class="form-control" maxlength="100" placeholder="Enter libelle" /><span asp-validation-for="Libelle" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Domaine" class="form-label"></label><input asp-for="Domaine" type="text" class="form-control" maxlength="100" placeholder="Enter domaine" /><span asp-validation-for="Domaine" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description"></textarea><span asp-validation-for="Description" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

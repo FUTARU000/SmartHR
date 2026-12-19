@@ -1,0 +1,29 @@
+SmartHR — Login repair + slightly darker sidebar
+
+This package changes only:
+1) Views/Account/Login.cshtml: rebuilt as a self-contained styled login page.
+   Its CSS is embedded in the view, so it does not depend on a separate custom
+   stylesheet loading correctly.
+2) wwwroot/css/smarthr-sidebar-darker.css: changes only the sidebar base shade
+   from #43285F to #321B49. Existing lavender active/hover links are unchanged.
+
+It does NOT replace:
+- Views/Shared/_Layout.cshtml
+- Administrator account dropdown or logout partial
+- Beige page surfaces CSS
+- Controllers, models, authentication, or database configuration
+
+Install:
+1. Extract into the project root and merge folders.
+2. Replace Views/Account/Login.cshtml.
+3. Add the one stylesheet link below inside the HEAD of
+   Views/Shared/_Layout.cshtml, after your current stylesheets:
+
+   <link rel="stylesheet" href="~/css/smarthr-sidebar-darker.css" asp-append-version="true" />
+
+4. Run dotnet build, then dotnet run.
+5. Hard refresh with Ctrl+Shift+R.
+
+Login view expects the existing SmartHR.ViewModels.LoginViewModel with
+Email, Password and RememberMe properties and the existing AccountController
+Login GET/POST actions. It keeps the existing form route and anti-forgery token.

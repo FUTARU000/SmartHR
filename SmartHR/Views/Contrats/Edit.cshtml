@@ -1,0 +1,31 @@
+@model SmartHR.Models.Contrat
+
+@{
+    ViewData["Title"] = "Edit Contrats";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / CONTRATS</span><h1>Edit Contrat</h1><p>Update the selected record details.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Contrat information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Edit" method="post" asp-route-idcontrat="@Model.IdContrat">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdContrat" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="TypeContrat" class="form-label"></label><input asp-for="TypeContrat" type="text" class="form-control" maxlength="80" placeholder="Enter type contrat" /><span asp-validation-for="TypeContrat" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateDebut" class="form-label"></label><input asp-for="DateDebut" type="date" class="form-control" maxlength="80" placeholder="Enter date debut" /><span asp-validation-for="DateDebut" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateFin" class="form-label"></label><input asp-for="DateFin" type="date" class="form-control" maxlength="80" placeholder="Enter date fin" /><span asp-validation-for="DateFin" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="SalaireBase" class="form-label"></label><input asp-for="SalaireBase" type="number" class="form-control" step="0.01" placeholder="Enter salaire base" /><span asp-validation-for="SalaireBase" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description"></textarea><span asp-validation-for="Description" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label"></label><input asp-for="IdEmploye" type="number" class="form-control" step="1" maxlength="500" placeholder="Enter id employe" /><span asp-validation-for="IdEmploye" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdStatut" class="form-label"></label><input asp-for="IdStatut" type="number" class="form-control" step="1" placeholder="Enter id statut" /><span asp-validation-for="IdStatut" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

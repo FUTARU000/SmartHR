@@ -1,0 +1,62 @@
+@model SmartHR.Models.Candidature
+@{
+    ViewData["Title"] = "Candidatures Details";
+}
+
+<div class="modern-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / MANAGEMENT</span>
+            <h1>Candidatures Details</h1>
+            <p>Review the complete information for this record.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="Edit" asp-route-idcandidature="@Model.IdCandidature" class="btn-modern-primary"><i class="bi bi-pencil"></i> Edit</a>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+        </div>
+    </div>
+
+    <section class="modern-panel">
+        <div class="panel-heading">
+            <div><h2>Record information</h2><p>Record ID: #@Model.IdCandidature</p></div>
+            <span class="badge text-bg-light">Details</span>
+        </div>
+        <dl class="modern-details-grid">
+        <div class="detail-item">
+            <dt>Id Candidature</dt>
+            <dd>@Html.DisplayFor(model => model.IdCandidature)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Candidature</dt>
+            <dd>@Html.DisplayFor(model => model.DateCandidature)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Chemin C V</dt>
+            <dd>@Html.DisplayFor(model => model.CheminCV)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Lettre Motivation</dt>
+            <dd>@Html.DisplayFor(model => model.LettreMotivation)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Commentaire</dt>
+            <dd>@Html.DisplayFor(model => model.Commentaire)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Candidat</dt>
+            <dd>@Html.DisplayFor(model => model.IdCandidat)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Offre</dt>
+            <dd>@Html.DisplayFor(model => model.IdOffre)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Statut</dt>
+            <dd>@Html.DisplayFor(model => model.IdStatut)</dd>
+        </div>
+        </dl>
+        <div class="panel-footer">
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+        </div>
+    </section>
+</div>

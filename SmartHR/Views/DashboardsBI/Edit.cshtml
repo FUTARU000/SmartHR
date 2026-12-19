@@ -1,0 +1,34 @@
+@model SmartHR.Models.DashboardBI
+
+@{
+    ViewData["Title"] = "Edit Dashboards B I";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / DASHBOARDS B I</span><h1>Edit Dashboard B I</h1><p>Update the selected record details.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Dashboard B I information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Edit" method="post" asp-route-iddashboard="@Model.IdDashboard">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdDashboard" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="DateCalcul" class="form-label"></label><input asp-for="DateCalcul" type="datetime-local" class="form-control" placeholder="Enter date calcul" /><span asp-validation-for="DateCalcul" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NombreEmployes" class="form-label"></label><input asp-for="NombreEmployes" type="number" class="form-control" step="1" placeholder="Enter nombre employes" /><span asp-validation-for="NombreEmployes" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NombreDepartements" class="form-label"></label><input asp-for="NombreDepartements" type="number" class="form-control" step="1" placeholder="Enter nombre departements" /><span asp-validation-for="NombreDepartements" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NombreCandidatures" class="form-label"></label><input asp-for="NombreCandidatures" type="number" class="form-control" step="1" placeholder="Enter nombre candidatures" /><span asp-validation-for="NombreCandidatures" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NombreRecrutements" class="form-label"></label><input asp-for="NombreRecrutements" type="number" class="form-control" step="1" placeholder="Enter nombre recrutements" /><span asp-validation-for="NombreRecrutements" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NombreAbsences" class="form-label"></label><input asp-for="NombreAbsences" type="number" class="form-control" step="1" placeholder="Enter nombre absences" /><span asp-validation-for="NombreAbsences" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NombreConges" class="form-label"></label><input asp-for="NombreConges" type="number" class="form-control" step="1" placeholder="Enter nombre conges" /><span asp-validation-for="NombreConges" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="TauxAbsence" class="form-label"></label><input asp-for="TauxAbsence" type="number" class="form-control" step="0.01" placeholder="Enter taux absence" /><span asp-validation-for="TauxAbsence" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="SalaireMoyen" class="form-label"></label><input asp-for="SalaireMoyen" type="number" class="form-control" step="0.01" placeholder="Enter salaire moyen" /><span asp-validation-for="SalaireMoyen" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Commentaire" class="form-label"></label><textarea asp-for="Commentaire" class="form-control" rows="3" placeholder="Enter commentaire"></textarea><span asp-validation-for="Commentaire" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

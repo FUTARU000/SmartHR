@@ -1,0 +1,37 @@
+@model SmartHR.Models.Employe
+
+@{
+    ViewData["Title"] = "Edit Employes";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / EMPLOYES</span><h1>Edit Employe</h1><p>Update the selected record details.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Employe information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Edit" method="post" asp-route-id="@Model.IdEmploye">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdEmploye" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="Matricule" class="form-label"></label><input asp-for="Matricule" type="text" class="form-control" maxlength="30" placeholder="Enter matricule" /><span asp-validation-for="Matricule" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Nom" class="form-label"></label><input asp-for="Nom" type="text" class="form-control" maxlength="30" placeholder="Enter nom" /><span asp-validation-for="Nom" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Prenom" class="form-label"></label><input asp-for="Prenom" type="text" class="form-control" maxlength="100" placeholder="Enter prenom" /><span asp-validation-for="Prenom" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" type="email" class="form-control" maxlength="100" placeholder="Enter email" /><span asp-validation-for="Email" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Telephone" class="form-label"></label><input asp-for="Telephone" type="text" class="form-control" maxlength="150" placeholder="Enter telephone" /><span asp-validation-for="Telephone" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Adresse" class="form-label"></label><textarea asp-for="Adresse" class="form-control" rows="3" placeholder="Enter adresse"></textarea><span asp-validation-for="Adresse" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateNaissance" class="form-label"></label><input asp-for="DateNaissance" type="date" class="form-control" maxlength="30" placeholder="Enter date naissance" /><span asp-validation-for="DateNaissance" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateEmbauche" class="form-label"></label><input asp-for="DateEmbauche" type="date" class="form-control" maxlength="300" placeholder="Enter date embauche" /><span asp-validation-for="DateEmbauche" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Sexe" class="form-label"></label><input asp-for="Sexe" type="text" class="form-control" maxlength="20" placeholder="Enter sexe" /><span asp-validation-for="Sexe" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NiveauEtude" class="form-label"></label><input asp-for="NiveauEtude" type="text" class="form-control" maxlength="20" placeholder="Enter niveau etude" /><span asp-validation-for="NiveauEtude" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdDepartement" class="form-label"></label><input asp-for="IdDepartement" type="number" class="form-control" step="1" maxlength="100" placeholder="Enter id departement" /><span asp-validation-for="IdDepartement" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdPoste" class="form-label"></label><input asp-for="IdPoste" type="number" class="form-control" step="1" maxlength="100" placeholder="Enter id poste" /><span asp-validation-for="IdPoste" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdStatut" class="form-label"></label><input asp-for="IdStatut" type="number" class="form-control" step="1" placeholder="Enter id statut" /><span asp-validation-for="IdStatut" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

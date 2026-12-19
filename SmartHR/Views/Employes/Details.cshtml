@@ -1,0 +1,90 @@
+@model SmartHR.Models.Employe
+@{
+    ViewData["Title"] = "Employes Details";
+}
+
+<div class="modern-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / MANAGEMENT</span>
+            <h1>Employes Details</h1>
+            <p>Review the complete information for this record.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="Edit" asp-route-id="@Model.IdEmploye" class="btn-modern-primary"><i class="bi bi-pencil"></i> Edit</a>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+        </div>
+    </div>
+
+    <section class="modern-panel">
+        <div class="panel-heading">
+            <div><h2>Record information</h2><p>Record ID: #@Model.IdEmploye</p></div>
+            <span class="badge text-bg-light">Details</span>
+        </div>
+        <dl class="modern-details-grid">
+        <div class="detail-item">
+            <dt>Id Employe</dt>
+            <dd>@Html.DisplayFor(model => model.IdEmploye)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Matricule</dt>
+            <dd>@Html.DisplayFor(model => model.Matricule)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Nom</dt>
+            <dd>@Html.DisplayFor(model => model.Nom)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Prenom</dt>
+            <dd>@Html.DisplayFor(model => model.Prenom)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Email</dt>
+            <dd>@Html.DisplayFor(model => model.Email)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Telephone</dt>
+            <dd>@Html.DisplayFor(model => model.Telephone)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Adresse</dt>
+            <dd>@Html.DisplayFor(model => model.Adresse)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Naissance</dt>
+            <dd>@Html.DisplayFor(model => model.DateNaissance)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Embauche</dt>
+            <dd>@Html.DisplayFor(model => model.DateEmbauche)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Sexe</dt>
+            <dd>@Html.DisplayFor(model => model.Sexe)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Niveau Etude</dt>
+            <dd>@Html.DisplayFor(model => model.NiveauEtude)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Departement</dt>
+            <dd>@Html.DisplayFor(model => model.IdDepartement)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Poste</dt>
+            <dd>@Html.DisplayFor(model => model.IdPoste)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Id Statut</dt>
+            <dd>@Html.DisplayFor(model => model.IdStatut)</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Date Creation</dt>
+            <dd>@Html.DisplayFor(model => model.DateCreation)</dd>
+        </div>
+        </dl>
+        <div class="panel-footer">
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+        </div>
+    </section>
+</div>

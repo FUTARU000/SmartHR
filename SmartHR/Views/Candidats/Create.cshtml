@@ -1,0 +1,31 @@
+@model SmartHR.Models.Candidat
+
+@{
+    ViewData["Title"] = "Create Candidats";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / CANDIDATS</span><h1>Create Candidat</h1><p>Enter the information to create a new record.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-clipboard2-plus"></i></div><div><h2>Candidat information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="Nom" class="form-label"></label><input asp-for="Nom" type="text" class="form-control" maxlength="100" placeholder="Enter nom" /><span asp-validation-for="Nom" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Prenom" class="form-label"></label><input asp-for="Prenom" type="text" class="form-control" maxlength="100" placeholder="Enter prenom" /><span asp-validation-for="Prenom" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" type="email" class="form-control" maxlength="100" placeholder="Enter email" /><span asp-validation-for="Email" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Telephone" class="form-label"></label><input asp-for="Telephone" type="text" class="form-control" maxlength="150" placeholder="Enter telephone" /><span asp-validation-for="Telephone" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Adresse" class="form-label"></label><textarea asp-for="Adresse" class="form-control" rows="3" placeholder="Enter adresse"></textarea><span asp-validation-for="Adresse" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NiveauEtude" class="form-label"></label><textarea asp-for="NiveauEtude" class="form-control" rows="3" placeholder="Enter niveau etude"></textarea><span asp-validation-for="NiveauEtude" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="AnneesExperience" class="form-label"></label><input asp-for="AnneesExperience" type="number" class="form-control" step="0.01" maxlength="100" placeholder="Enter annees experience" /><span asp-validation-for="AnneesExperience" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

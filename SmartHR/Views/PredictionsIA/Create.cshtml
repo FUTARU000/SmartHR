@@ -1,0 +1,31 @@
+@model SmartHR.Models.PredictionIA
+
+@{
+    ViewData["Title"] = "Create Predictions I A";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / PREDICTIONS I A</span><h1>Create Prediction I A</h1><p>Enter the information to create a new record.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-clipboard2-plus"></i></div><div><h2>Prediction I A information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="DatePrediction" class="form-label"></label><input asp-for="DatePrediction" type="datetime-local" class="form-control" placeholder="Enter date prediction" /><span asp-validation-for="DatePrediction" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Score" class="form-label"></label><input asp-for="Score" type="number" class="form-control" step="0.01" placeholder="Enter score" /><span asp-validation-for="Score" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NiveauRisque" class="form-label"></label><input asp-for="NiveauRisque" type="text" class="form-control" maxlength="50" placeholder="Enter niveau risque" /><span asp-validation-for="NiveauRisque" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Resultat" class="form-label"></label><textarea asp-for="Resultat" class="form-control" rows="3" placeholder="Enter resultat"></textarea><span asp-validation-for="Resultat" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Recommandation" class="form-label"></label><textarea asp-for="Recommandation" class="form-control" rows="3" placeholder="Enter recommandation"></textarea><span asp-validation-for="Recommandation" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="VersionModele" class="form-label"></label><textarea asp-for="VersionModele" class="form-control" rows="3" placeholder="Enter version modele"></textarea><span asp-validation-for="VersionModele" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdEmploye" class="form-label"></label><input asp-for="IdEmploye" type="number" class="form-control" step="1" maxlength="50" placeholder="Enter id employe" /><span asp-validation-for="IdEmploye" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

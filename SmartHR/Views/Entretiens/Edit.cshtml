@@ -1,0 +1,30 @@
+@model SmartHR.Models.Entretien
+
+@{
+    ViewData["Title"] = "Edit Entretiens";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / ENTRETIENS</span><h1>Edit Entretien</h1><p>Update the selected record details.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-pencil-square"></i></div><div><h2>Entretien information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Edit" method="post" asp-route-identretien="@Model.IdEntretien">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdEntretien" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="DateEntretien" class="form-label"></label><input asp-for="DateEntretien" type="datetime-local" class="form-control" placeholder="Enter date entretien" /><span asp-validation-for="DateEntretien" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="TypeEntretien" class="form-label"></label><input asp-for="TypeEntretien" type="text" class="form-control" maxlength="80" placeholder="Enter type entretien" /><span asp-validation-for="TypeEntretien" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Lieu" class="form-label"></label><input asp-for="Lieu" type="text" class="form-control" maxlength="80" placeholder="Enter lieu" /><span asp-validation-for="Lieu" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Evaluation" class="form-label"></label><input asp-for="Evaluation" type="text" class="form-control" maxlength="200" placeholder="Enter evaluation" /><span asp-validation-for="Evaluation" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Resultat" class="form-label"></label><textarea asp-for="Resultat" class="form-control" rows="3" placeholder="Enter resultat"></textarea><span asp-validation-for="Resultat" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdCandidature" class="form-label"></label><input asp-for="IdCandidature" type="number" class="form-control" step="1" maxlength="300" placeholder="Enter id candidature" /><span asp-validation-for="IdCandidature" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Save changes</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

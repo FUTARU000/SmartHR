@@ -1,0 +1,33 @@
+@model SmartHR.Models.OffreEmploi
+
+@{
+    ViewData["Title"] = "Create Offres Emploi";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div><span class="eyebrow">SMART HR / OFFRES EMPLOI</span><h1>Create Offre Emploi</h1><p>Enter the information to create a new record.</p></div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Back to list</a>
+    </div>
+    <section class="modern-form-card">
+        <div class="form-card-top"><div class="form-card-symbol"><i class="bi bi-clipboard2-plus"></i></div><div><h2>Offre Emploi information</h2><p>Complete the fields below. Required fields are validated before saving.</p></div></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="Titre" class="form-label"></label><input asp-for="Titre" type="text" class="form-control" maxlength="150" placeholder="Enter titre" /><span asp-validation-for="Titre" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description"></textarea><span asp-validation-for="Description" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="CompetencesRequises" class="form-label"></label><textarea asp-for="CompetencesRequises" class="form-control" rows="3" placeholder="Enter competences requises"></textarea><span asp-validation-for="CompetencesRequises" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="NiveauExperience" class="form-label"></label><input asp-for="NiveauExperience" type="text" class="form-control" maxlength="100" placeholder="Enter niveau experience" /><span asp-validation-for="NiveauExperience" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="TypeContrat" class="form-label"></label><input asp-for="TypeContrat" type="text" class="form-control" maxlength="100" placeholder="Enter type contrat" /><span asp-validation-for="TypeContrat" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DatePublication" class="form-label"></label><input asp-for="DatePublication" type="date" class="form-control" maxlength="80" placeholder="Enter date publication" /><span asp-validation-for="DatePublication" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="DateLimite" class="form-label"></label><input asp-for="DateLimite" type="date" class="form-control" maxlength="80" placeholder="Enter date limite" /><span asp-validation-for="DateLimite" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdDepartement" class="form-label"></label><input asp-for="IdDepartement" type="number" class="form-control" step="1" placeholder="Enter id departement" /><span asp-validation-for="IdDepartement" class="field-validation"></span></div>
+                    <div class="col-md-6"><label asp-for="IdStatut" class="form-label"></label><input asp-for="IdStatut" type="number" class="form-control" step="1" placeholder="Enter id statut" /><span asp-validation-for="IdStatut" class="field-validation"></span></div></div>
+            <div class="modern-form-actions"><a asp-action="Index" class="btn-modern-light">Cancel</a><button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Create record</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
