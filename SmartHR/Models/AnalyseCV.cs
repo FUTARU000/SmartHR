@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -30,5 +31,13 @@ namespace SmartHR.Models
 
         [Column(TypeName = "nvarchar(max)")]
         public string? ResultatAnalyse { get; set; }
+
+        // The application (candidature) this analysis belongs to.
+        // Nullable so analyses created before this link still load.
+        public int? IdCandidature { get; set; }
+
+        [ValidateNever]
+        [ForeignKey(nameof(IdCandidature))]
+        public Candidature? Candidature { get; set; }
     }
 }

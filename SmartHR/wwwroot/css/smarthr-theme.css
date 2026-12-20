@@ -409,7 +409,8 @@ html[data-bs-theme="dark"] .theme-toggle .bi-moon-stars { display: none; }
     line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap;
 }
 .modern-page .panel-footer { justify-content: flex-end; }
-.modern-page .alert { margin: 22px 26px 0 !important; border-radius: 12px; padding: 15px 18px; }
+.modern-page .alert { border-radius: 12px; padding: 14px 18px; }
+.modern-page .modern-panel > .alert { margin: 22px 26px 0 !important; }
 
 .alert-warning { --bs-alert-bg: var(--hr-warning-bg); --bs-alert-color: var(--hr-warning-text); --bs-alert-border-color: transparent; }
 .alert-danger  { --bs-alert-bg: var(--hr-danger-bg);  --bs-alert-color: var(--hr-danger-text);  --bs-alert-border-color: transparent; }
@@ -583,7 +584,7 @@ html[data-bs-theme="dark"] input[type="time"] { color-scheme: dark; }
     .modern-form-card { padding: 0 16px 18px; }
     .modern-details-grid { grid-template-columns: 1fr; padding: 18px; }
     .panel-footer { flex-wrap: wrap; padding: 14px 18px; }
-    .modern-page .alert { margin: 18px 18px 0 !important; }
+    .modern-page .modern-panel > .alert { margin: 18px 18px 0 !important; }
     .smarthr-account-text { display: none; }
 }
 
@@ -592,3 +593,45 @@ html[data-bs-theme="dark"] input[type="time"] { color-scheme: dark; }
     * { transition: none !important; }
     .btn-modern-primary:hover { transform: none; }
 }
+
+/* ---------- 14. AI recruitment (CV import) ---------- */
+
+.ai-notice {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px 15px; border-radius: 12px;
+    background: var(--hr-info-bg); color: var(--hr-info-text); font-size: .84rem;
+}
+.ai-notice i { margin-top: 1px; }
+
+.ai-score-card {
+    display: flex; align-items: center; gap: 22px; padding: 20px 24px;
+    background: var(--hr-surface); border: 1px solid var(--hr-border);
+    border-radius: 18px; box-shadow: var(--hr-shadow);
+}
+.ai-score-card h2 { font-size: 1.2rem; font-weight: 700; margin: 2px 0 8px; color: var(--hr-ink); }
+
+/* Score ring: --score from 0 to 100 */
+.ai-score-ring {
+    --score: 0;
+    flex: 0 0 92px; width: 92px; height: 92px; border-radius: 50%;
+    display: grid; place-content: center; text-align: center; line-height: 1;
+    background:
+        radial-gradient(closest-side, var(--hr-surface) 78%, transparent 80% 100%),
+        conic-gradient(var(--hr-primary) calc(var(--score) * 1%), var(--hr-surface-3) 0);
+}
+.ai-score-ring strong { font-size: 1.6rem; font-weight: 800; color: var(--hr-ink); }
+.ai-score-ring span { font-size: .72rem; color: var(--hr-muted); }
+
+/* "Analyse en cours..." state of the submit button */
+#analyseButton .busy { display: none; }
+#analyseButton.is-busy .idle { display: none; }
+#analyseButton.is-busy .busy { display: inline-flex; align-items: center; gap: 8px; }
+#analyseButton:disabled { opacity: .85; cursor: progress; transform: none; }
+
+/* Lists in the CV Analysis details */
+.ai-list { margin: 0; padding-left: 18px; }
+.ai-list li { margin-bottom: 4px; }
+.ai-section-title { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--hr-muted); margin: 18px 0 8px; }
+.ai-footnote { font-size: .8rem; color: var(--hr-muted); margin: 16px 0 0; }
+
+.alert-success-flash { margin-bottom: 20px; border-radius: 12px; }

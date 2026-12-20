@@ -1,9 +1,12 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
 
+/// <summary>
+/// CV analyses are produced by the AI (CvImportController) and checked by the
+/// recruiter, so this module is read-only: list, details and delete.
+/// </summary>
 public class AnalysesCVController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -13,13 +16,23 @@ public class AnalysesCVController : Controller
         _context = context;
     }
 
-    // GET: ANALYSECVS
-    public async Task<IActionResult> Index()    
+    private IQueryable<AnalyseCV> WithCandidature() =>
+        _context.AnalysesCV
+            .AsNoTracking()
+            .Include(a => a.Candidature!).ThenInclude(c => c.Candidat)
+            .Include(a => a.Candidature!).ThenInclude(c => c.OffreEmploi);
+
+    // GET: AnalysesCV
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.AnalysesCV.ToListAsync());
+        var analyses = await WithCandidature()
+            .OrderByDescending(a => a.DateAnalyse)
+            .ToListAsync();
+
+        return View(analyses);
     }
 
-    // GET: ANALYSECVS/Details/5
+    // GET: AnalysesCV/Details/5
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -27,8 +40,7 @@ public class AnalysesCVController : Controller
             return NotFound();
         }
 
-        var analysecv = await _context.AnalysesCV
-            .FirstOrDefaultAsync(m => m.IdAnalyseCV == id);
+        var analysecv = await WithCandidature().FirstOrDefaultAsync(m => m.IdAnalyseCV == id);
         if (analysecv == null)
         {
             return NotFound();
@@ -37,80 +49,13 @@ public class AnalysesCVController : Controller
         return View(analysecv);
     }
 
-    // GET: ANALYSECVS/Create
+    // GET: AnalysesCV/Create -> the AI import page
     public IActionResult Create()
     {
-        return View();
+        return RedirectToAction("Index", "CvImport");
     }
 
-    // POST: ANALYSECVS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdAnalyseCV,DateAnalyse,CompetencesDetectees,FormationsDetectees,ExperiencesDetectees,ResumeCV,ScoreCorrespondance,ResultatAnalyse")] AnalyseCV analysecv)
-    {
-        if (ModelState.IsValid)
-        {
-            _context.Add(analysecv);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-        return View(analysecv);
-    }
-
-    // GET: ANALYSECVS/Edit/5
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        var analysecv = await _context.AnalysesCV.FindAsync(id);
-        if (analysecv == null)
-        {
-            return NotFound();
-        }
-        return View(analysecv);
-    }
-
-    // POST: ANALYSECVS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("IdAnalyseCV,DateAnalyse,CompetencesDetectees,FormationsDetectees,ExperiencesDetectees,ResumeCV,ScoreCorrespondance,ResultatAnalyse")] AnalyseCV analysecv)
-    {
-        if (id != analysecv.IdAnalyseCV)
-        {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                _context.Update(analysecv);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!AnalyseCVExists(analysecv.IdAnalyseCV))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
-        }
-        return View(analysecv);
-    }
-
-    // GET: ANALYSECVS/Delete/5
+    // GET: AnalysesCV/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -118,8 +63,7 @@ public class AnalysesCVController : Controller
             return NotFound();
         }
 
-        var analysecv = await _context.AnalysesCV
-            .FirstOrDefaultAsync(m => m.IdAnalyseCV == id);
+        var analysecv = await WithCandidature().FirstOrDefaultAsync(m => m.IdAnalyseCV == id);
         if (analysecv == null)
         {
             return NotFound();
@@ -128,7 +72,8 @@ public class AnalysesCVController : Controller
         return View(analysecv);
     }
 
-    // POST: ANALYSECVS/Delete/5
+    // POST: AnalysesCV/Delete/5
+    // Deletes the analysis only; the candidature and the CV stay.
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
@@ -141,10 +86,5 @@ public class AnalysesCVController : Controller
 
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
-    }
-
-    private bool AnalyseCVExists(int? id)
-    {
-        return _context.AnalysesCV.Any(e => e.IdAnalyseCV == id);
     }
 }

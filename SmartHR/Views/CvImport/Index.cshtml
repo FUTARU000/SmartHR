@@ -1,0 +1,77 @@
+@model SmartHR.ViewModels.CvUploadViewModel
+@{
+    ViewData["Title"] = "Import CV (IA)";
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / RECRUTEMENT IA</span>
+            <h1>Importer un CV</h1>
+            <p>L'IA lit le CV, remplit la fiche du candidat et le compare à l'offre. Vous vérifiez avant d'enregistrer.</p>
+        </div>
+        <a asp-controller="Candidatures" asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Candidatures</a>
+    </div>
+
+    <section class="modern-form-card">
+        <div class="form-card-top">
+            <div class="form-card-symbol"><i class="bi bi-stars"></i></div>
+            <div>
+                <h2>CV et offre d'emploi</h2>
+                <p>PDF uniquement, 5 Mo max. L'analyse prend en général 10 à 30 secondes.</p>
+            </div>
+        </div>
+
+        <form asp-action="Analyser" method="post" enctype="multipart/form-data" id="cvImportForm">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="IdOffre" class="form-label">Offre d'emploi *</label>
+                    <select asp-for="IdOffre" class="form-select" asp-items="ViewBag.IdOffre" required>
+                        <option value="">-- Choisir l'offre --</option>
+                    </select>
+                    <span asp-validation-for="IdOffre" class="field-validation"></span>
+                </div>
+                <div class="col-md-6">
+                    <label for="cvFichier" class="form-label">CV du candidat (PDF) *</label>
+                    <input type="file" id="cvFichier" name="cvFichier" class="form-control" accept=".pdf,application/pdf" required />
+                    <span class="field-validation">@Html.ValidationMessage("cvFichier")</span>
+                </div>
+            </div>
+
+            <div class="ai-notice mt-4">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <span>
+                    Le CV est envoyé à Google Gemini pour l'analyse. Avec l'offre gratuite, Google peut utiliser
+                    ces données pour améliorer ses produits : utilisez des CV de test ou une offre payante pour de vrais candidats.
+                </span>
+            </div>
+
+            <div class="modern-form-actions">
+                <a asp-controller="Candidatures" asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn-modern-primary" id="analyseButton">
+                    <span class="idle"><i class="bi bi-stars"></i> Analyser le CV</span>
+                    <span class="busy"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Analyse en cours…</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById("cvImportForm");
+            var button = document.getElementById("analyseButton");
+            form.addEventListener("submit", function () {
+                if (!form.checkValidity()) return;
+                button.classList.add("is-busy");
+                button.setAttribute("aria-busy", "true");
+                // Disable after the browser has taken the form values.
+                setTimeout(function () { button.disabled = true; }, 0);
+            });
+        })();
+    </script>
+}

@@ -192,6 +192,8 @@ public class CandidaturesController : Controller
         var candidature = await _context.Candidatures.FindAsync(id);
         if (candidature != null)
         {
+            // The AI analyses belong to this candidature: delete them with it.
+            _context.AnalysesCV.RemoveRange(_context.AnalysesCV.Where(a => a.IdCandidature == candidature.IdCandidature));
             _context.Candidatures.Remove(candidature);
         }
 
