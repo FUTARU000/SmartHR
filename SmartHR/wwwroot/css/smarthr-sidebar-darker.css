@@ -1,5 +1,0 @@
-/* Only the sidebar shade changes. Hover/active color and profile/logout stay as before. */
-.sidebar {
-    background-color: #321B49 !important;
-    background-image: none !important;
-}
