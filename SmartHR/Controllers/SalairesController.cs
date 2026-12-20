@@ -50,8 +50,11 @@ public class SalairesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,Retenues,DatePaiement,Commentaire,IdEmploye")] Salaire salaire)
+    public async Task<IActionResult> Create([Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,DatePaiement,Commentaire,IdEmploye")] Salaire salaire)
     {
+        PrepareSalaire(salaire);
+        await CheckDuplicateAsync(salaire);
+
         if (ModelState.IsValid)
         {
             _context.Add(salaire);
@@ -84,12 +87,15 @@ public class SalairesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,Retenues,DatePaiement,Commentaire,IdEmploye")] Salaire salaire)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdSalaire,Mois,Annee,SalaireBrut,SalaireNet,DatePaiement,Commentaire,IdEmploye")] Salaire salaire)
     {
         if (id != salaire.IdSalaire)
         {
             return NotFound();
         }
+
+        PrepareSalaire(salaire);
+        await CheckDuplicateAsync(salaire);
 
         if (ModelState.IsValid)
         {
@@ -146,6 +152,39 @@ public class SalairesController : Controller
 
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+    }
+
+    // Retenues (CNSS, AMO, IR...) = Brut - Net, calculated instead of typed.
+    private void PrepareSalaire(Salaire salaire)
+    {
+        ModelState.Remove(nameof(Salaire.Retenues));
+
+        if (salaire.Mois < 1 || salaire.Mois > 12)
+            ModelState.AddModelError(nameof(Salaire.Mois), "Choisissez un mois.");
+
+        if (salaire.SalaireBrut < 0)
+            ModelState.AddModelError(nameof(Salaire.SalaireBrut), "Le salaire brut ne peut pas être négatif.");
+
+        if (salaire.SalaireNet < 0)
+            ModelState.AddModelError(nameof(Salaire.SalaireNet), "Le salaire net ne peut pas être négatif.");
+        else if (salaire.SalaireNet > salaire.SalaireBrut)
+            ModelState.AddModelError(nameof(Salaire.SalaireNet), "Le salaire net ne peut pas dépasser le salaire brut.");
+
+        salaire.Retenues = salaire.SalaireBrut - salaire.SalaireNet;
+    }
+
+    // One payslip per employee per month.
+    private async Task CheckDuplicateAsync(Salaire salaire)
+    {
+        if (await _context.Salaires.AnyAsync(x =>
+                x.IdEmploye == salaire.IdEmploye &&
+                x.Mois == salaire.Mois &&
+                x.Annee == salaire.Annee &&
+                x.IdSalaire != salaire.IdSalaire))
+        {
+            ModelState.AddModelError(nameof(Salaire.Mois),
+                "Cet employé a déjà un salaire enregistré pour ce mois.");
+        }
     }
 
     // Fills the dropdown lists used by the Create/Edit forms.

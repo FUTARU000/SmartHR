@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace SmartHR.Models
 {
     [Table("Absence")]
-    public class Absence
+    public class Absence : IValidatableObject
     {
         [Key]
         public int IdAbsence { get; set; }
@@ -35,5 +35,12 @@ namespace SmartHR.Models
         [ValidateNever]
         [ForeignKey(nameof(IdEmploye))]
         public Employe Employe { get; set; } = null!;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (DateFin < DateDebut)
+                yield return new ValidationResult(
+                    "La date de fin doit être après la date de début.", new[] { nameof(DateFin) });
+        }
     }
 }

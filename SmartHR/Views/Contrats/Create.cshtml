@@ -15,7 +15,7 @@
             @Html.AntiForgeryToken()
             
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
-            <div class="row g-4"><div class="col-md-6"><label asp-for="TypeContrat" class="form-label"></label><input asp-for="TypeContrat" type="text" class="form-control" maxlength="80" placeholder="Enter type contrat" /><span asp-validation-for="TypeContrat" class="field-validation"></span></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="TypeContrat" class="form-label">Type de contrat</label><select asp-for="TypeContrat" class="form-select" asp-items="SmartHR.Helpers.Choices.For(SmartHR.Helpers.Choices.TypesContrat, Model?.TypeContrat)"><option value="">-- Choisir --</option></select><span asp-validation-for="TypeContrat" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="DateDebut" class="form-label"></label><input asp-for="DateDebut" type="date" class="form-control" maxlength="80" placeholder="Enter date debut" /><span asp-validation-for="DateDebut" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="DateFin" class="form-label"></label><input asp-for="DateFin" type="date" class="form-control" maxlength="80" placeholder="Enter date fin" /><span asp-validation-for="DateFin" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="SalaireBase" class="form-label"></label><input asp-for="SalaireBase" type="number" class="form-control" step="0.01" placeholder="Enter salaire base" /><span asp-validation-for="SalaireBase" class="field-validation"></span></div>

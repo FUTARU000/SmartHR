@@ -40,7 +40,7 @@
                 {
                     <tr>
                         <td class="id-column"><span class="record-id">#@e.IdSalaire</span></td>
-                        <td>@e.Mois.ToString()</td><td>@e.Annee.ToString()</td><td>@($"{e.SalaireBrut:N2}")</td><td>@($"{e.SalaireNet:N2}")</td><td>@($"{e.Retenues:N2}")</td><td>@($"{e.DatePaiement:dd/MM/yyyy}")</td>
+                        <td>@(e.Mois is >= 1 and <= 12 ? System.Globalization.CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetMonthName(e.Mois) : e.Mois.ToString())</td><td>@e.Annee.ToString()</td><td>@($"{e.SalaireBrut:N2}")</td><td>@($"{e.SalaireNet:N2}")</td><td>@($"{e.Retenues:N2}")</td><td>@($"{e.DatePaiement:dd/MM/yyyy}")</td>
                         <td><div class="row-actions">
                             <a asp-action="Details" asp-route-id="@e.IdSalaire" class="icon-action" title="Details"><i class="bi bi-eye"></i></a>
                             <a asp-action="Edit" asp-route-id="@e.IdSalaire" class="icon-action" title="Edit"><i class="bi bi-pencil"></i></a>

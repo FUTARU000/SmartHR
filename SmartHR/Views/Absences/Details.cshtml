@@ -44,7 +44,7 @@
         </div>
         <div class="detail-item">
             <dt>Justificatif</dt>
-            <dd>@Html.DisplayFor(model => model.Justificatif)</dd>
+            <dd>@await Html.PartialAsync("_FileLink", Model.Justificatif ?? "")</dd>
         </div>
         <div class="detail-item">
             <dt>Id Employe</dt>
