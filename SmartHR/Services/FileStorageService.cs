@@ -10,8 +10,12 @@ public enum UploadKind
 
 /// <summary>
 /// Saves uploaded files (CVs, cover letters, absence justifications).
-/// Files are stored in App_Data/uploads, NOT in wwwroot, so they are not
-/// public: they are only served by FichiersController to logged-in users.
+/// Files are stored OUTSIDE the project folder (default:
+/// %LOCALAPPDATA%\SmartHR\uploads, or "Uploads:Path" in appsettings.json):
+///  - not in wwwroot, so they are not public (served by FichiersController
+///    to logged-in users only);
+///  - not in the project folder, because Visual Studio Hot Reload watches it
+///    and stops the app whenever a new file appears there.
 /// The database stores a short relative path like "cv/3f2a...e1.pdf".
 /// </summary>
 public interface IFileStorageService
@@ -37,9 +41,21 @@ public partial class FileStorageService : IFileStorageService
 
     private readonly string _root;
 
-    public FileStorageService(IWebHostEnvironment env)
+    // Old location (inside the project). Only read from, so files uploaded
+    // before the move still open.
+    private readonly string _legacyRoot;
+
+    public FileStorageService(IWebHostEnvironment env, IConfiguration config)
     {
-        _root = Path.Combine(env.ContentRootPath, "App_Data", "uploads");
+        var configured = config["Uploads:Path"];
+
+        _root = !string.IsNullOrWhiteSpace(configured)
+            ? Path.GetFullPath(configured)
+            : Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SmartHR", "uploads");
+
+        _legacyRoot = Path.Combine(env.ContentRootPath, "App_Data", "uploads");
     }
 
     public string? Validate(IFormFile file, UploadKind kind)
@@ -105,7 +121,16 @@ public partial class FileStorageService : IFileStorageService
             return null;
 
         var parts = storedPath!.Split('/');
-        return Path.Combine(_root, parts[0], parts[1]);
+        var path = Path.Combine(_root, parts[0], parts[1]);
+
+        if (!File.Exists(path))
+        {
+            var legacy = Path.Combine(_legacyRoot, parts[0], parts[1]);
+            if (File.Exists(legacy))
+                return legacy;
+        }
+
+        return path;
     }
 
     public void Delete(string? storedPath)
