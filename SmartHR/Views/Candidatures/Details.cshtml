@@ -31,12 +31,12 @@
             <dd>@Html.DisplayFor(model => model.DateCandidature)</dd>
         </div>
         <div class="detail-item">
-            <dt>Chemin C V</dt>
-            <dd>@Html.DisplayFor(model => model.CheminCV)</dd>
+            <dt>CV</dt>
+            <dd>@await Html.PartialAsync("_FileLink", Model.CheminCV ?? "")</dd>
         </div>
         <div class="detail-item">
             <dt>Lettre Motivation</dt>
-            <dd>@Html.DisplayFor(model => model.LettreMotivation)</dd>
+            <dd>@await Html.PartialAsync("_FileLink", Model.LettreMotivation ?? "")</dd>
         </div>
         <div class="detail-item">
             <dt>Commentaire</dt>

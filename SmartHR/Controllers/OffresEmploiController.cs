@@ -50,7 +50,7 @@ public class OffresEmploiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,DateLimite,IdDepartement,IdStatut")] OffreEmploi offreemploi)
+    public async Task<IActionResult> Create([Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,IdDepartement,IdStatut")] OffreEmploi offreemploi)
     {
         if (ModelState.IsValid)
         {
@@ -84,7 +84,7 @@ public class OffresEmploiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,DateLimite,IdDepartement,IdStatut")] OffreEmploi offreemploi)
+    public async Task<IActionResult> Edit(int? id, [Bind("IdOffre,Titre,Description,CompetencesRequises,NiveauExperience,TypeContrat,DatePublication,IdDepartement,IdStatut")] OffreEmploi offreemploi)
     {
         if (id != offreemploi.IdOffre)
         {

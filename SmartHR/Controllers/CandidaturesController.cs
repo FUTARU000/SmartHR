@@ -4,14 +4,17 @@ using Microsoft.EntityFrameworkCore;
 using SmartHR.Models;
 using SmartHR.Data;
 using SmartHR.Helpers;
+using SmartHR.Services;
 
 public class CandidaturesController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly IFileStorageService _files;
 
-    public CandidaturesController(ApplicationDbContext context)
+    public CandidaturesController(ApplicationDbContext context, IFileStorageService files)
     {
         _context = context;
+        _files = files;
     }
 
     // GET: CANDIDATURES
@@ -50,10 +53,26 @@ public class CandidaturesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdCandidature,DateCandidature,CheminCV,LettreMotivation,Commentaire,IdCandidat,IdOffre,IdStatut")] Candidature candidature)
+    public async Task<IActionResult> Create(
+        [Bind("IdCandidature,DateCandidature,Commentaire,IdCandidat,IdOffre,IdStatut")] Candidature candidature,
+        IFormFile? cvFichier,
+        IFormFile? lettreFichier)
     {
+        // The CV path is filled from the uploaded file, not typed in the form.
+        ModelState.Remove(nameof(Candidature.CheminCV));
+
+        if (cvFichier == null)
+            ModelState.AddModelError(nameof(Candidature.CheminCV), "Le CV (PDF) est obligatoire.");
+
+        ValidatePdfs(cvFichier, lettreFichier);
+
         if (ModelState.IsValid)
         {
+            candidature.CheminCV = await _files.SaveAsync(cvFichier!, "cv");
+
+            if (lettreFichier != null)
+                candidature.LettreMotivation = await _files.SaveAsync(lettreFichier, "lettres");
+
             _context.Add(candidature);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
@@ -84,19 +103,51 @@ public class CandidaturesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("IdCandidature,DateCandidature,CheminCV,LettreMotivation,Commentaire,IdCandidat,IdOffre,IdStatut")] Candidature candidature)
+    public async Task<IActionResult> Edit(
+        int? id,
+        [Bind("IdCandidature,DateCandidature,Commentaire,IdCandidat,IdOffre,IdStatut")] Candidature candidature,
+        IFormFile? cvFichier,
+        IFormFile? lettreFichier)
     {
         if (id != candidature.IdCandidature)
         {
             return NotFound();
         }
 
+        // Keep the current files unless new ones are uploaded.
+        var anciens = await _context.Candidatures.AsNoTracking()
+            .Where(c => c.IdCandidature == candidature.IdCandidature)
+            .Select(c => new { c.CheminCV, c.LettreMotivation })
+            .FirstOrDefaultAsync();
+
+        if (anciens == null)
+        {
+            return NotFound();
+        }
+
+        candidature.CheminCV = anciens.CheminCV;
+        candidature.LettreMotivation = anciens.LettreMotivation;
+        ModelState.Remove(nameof(Candidature.CheminCV));
+
+        ValidatePdfs(cvFichier, lettreFichier);
+
         if (ModelState.IsValid)
         {
+            if (cvFichier != null)
+                candidature.CheminCV = await _files.SaveAsync(cvFichier, "cv");
+
+            if (lettreFichier != null)
+                candidature.LettreMotivation = await _files.SaveAsync(lettreFichier, "lettres");
+
             try
             {
                 _context.Update(candidature);
                 await _context.SaveChangesAsync();
+
+                if (cvFichier != null)
+                    _files.Delete(anciens.CheminCV);
+                if (lettreFichier != null)
+                    _files.Delete(anciens.LettreMotivation);
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -145,7 +196,18 @@ public class CandidaturesController : Controller
         }
 
         await _context.SaveChangesAsync();
+        _files.Delete(candidature?.CheminCV);
+        _files.Delete(candidature?.LettreMotivation);
         return RedirectToAction(nameof(Index));
+    }
+
+    private void ValidatePdfs(IFormFile? cv, IFormFile? lettre)
+    {
+        if (cv != null && _files.Validate(cv, UploadKind.Pdf) is string cvError)
+            ModelState.AddModelError(nameof(Candidature.CheminCV), cvError);
+
+        if (lettre != null && _files.Validate(lettre, UploadKind.Pdf) is string lettreError)
+            ModelState.AddModelError(nameof(Candidature.LettreMotivation), lettreError);
     }
 
     // Fills the dropdown lists used by the Create/Edit forms.

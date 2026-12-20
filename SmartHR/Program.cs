@@ -32,6 +32,9 @@ if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
 
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
+// Uploaded files (CV, lettres de motivation, justificatifs)
+builder.Services.AddSingleton<IFileStorageService, FileStorageService>();
+
 // Authentication: Cookies for MVC, JWT for API
 builder.Services
     .AddAuthentication(options =>

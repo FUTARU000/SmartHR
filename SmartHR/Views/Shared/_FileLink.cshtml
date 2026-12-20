@@ -1,0 +1,17 @@
+@* Link to an uploaded file. Model = the stored path (or older plain text). *@
+@model string?
+@if (SmartHR.Services.FileStorageService.IsStoredFile(Model))
+{
+    var isPdf = Model!.EndsWith(".pdf");
+    <a asp-controller="Fichiers" asp-action="Voir" asp-route-chemin="@Model" target="_blank" rel="noopener">
+        <i class="bi @(isPdf ? "bi-file-earmark-pdf" : "bi-image")"></i> @(isPdf ? "Voir le PDF" : "Voir l'image")
+    </a>
+}
+else if (!string.IsNullOrWhiteSpace(Model))
+{
+    @Model
+}
+else
+{
+    <span>—</span>
+}

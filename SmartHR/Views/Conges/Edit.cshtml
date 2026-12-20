@@ -15,7 +15,7 @@
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="IdConge" />
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
-            <div class="row g-4"><div class="col-md-6"><label asp-for="TypeConge" class="form-label"></label><input asp-for="TypeConge" type="text" class="form-control" maxlength="80" placeholder="Enter type conge" /><span asp-validation-for="TypeConge" class="field-validation"></span></div>
+            <div class="row g-4"><div class="col-md-6"><label asp-for="TypeConge" class="form-label">Type de congé</label><select asp-for="TypeConge" class="form-select" asp-items="SmartHR.Helpers.Choices.For(SmartHR.Helpers.Choices.TypesConge, Model?.TypeConge)"><option value="">-- Choisir --</option></select><span asp-validation-for="TypeConge" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="DateDebut" class="form-label"></label><input asp-for="DateDebut" type="date" class="form-control" maxlength="80" placeholder="Enter date debut" /><span asp-validation-for="DateDebut" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="DateFin" class="form-label"></label><input asp-for="DateFin" type="date" class="form-control" placeholder="Enter date fin" /><span asp-validation-for="DateFin" class="field-validation"></span></div>
                     <div class="col-md-6"><label asp-for="Motif" class="form-label"></label><textarea asp-for="Motif" class="form-control" rows="3" placeholder="Enter motif"></textarea><span asp-validation-for="Motif" class="field-validation"></span></div>

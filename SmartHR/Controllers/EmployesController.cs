@@ -27,6 +27,36 @@ namespace SmartHR.Controllers
             ViewData["IdStatut"] = await LookupLists.StatutsAsync(_context, "Employe", statutId);
         }
 
+        // Next matricule = highest existing number + 1, keeping the same
+        // prefix and zero padding: "1" -> "2", "EMP009" -> "EMP010".
+        // If there is no employee yet, the first matricule is "1".
+        private async Task<string> NextMatriculeAsync()
+        {
+            var matricules = await _context.Employes
+                .Select(e => e.Matricule)
+                .ToListAsync();
+
+            string prefix = string.Empty;
+            int digits = 1;
+            long max = 0;
+
+            foreach (var m in matricules)
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(m ?? string.Empty, @"^(.*?)(\d+)$");
+                if (!match.Success || !long.TryParse(match.Groups[2].Value, out var n))
+                    continue;
+
+                if (n > max)
+                {
+                    max = n;
+                    prefix = match.Groups[1].Value;
+                    digits = match.Groups[2].Value.Length;
+                }
+            }
+
+            return prefix + (max + 1).ToString().PadLeft(digits, '0');
+        }
+
         // Matricule and Email are UNIQUE in the database: check before saving
         // so the form shows a message instead of crashing.
         private async Task CheckUniqueAsync(Employe employe)
@@ -80,16 +110,28 @@ namespace SmartHR.Controllers
         public async Task<IActionResult> Create()
         {
             await LoadDropdowns();
-            return View();
+
+            // Show the next matricule (read-only in the form).
+            var employe = new Employe
+            {
+                Matricule = await NextMatriculeAsync(),
+                DateEmbauche = DateOnly.FromDateTime(DateTime.Today)
+            };
+
+            return View(employe);
         }
 
         // POST: Employes/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Matricule,Nom,Prenom,Email,Telephone,Adresse,DateNaissance,DateEmbauche,Sexe,NiveauEtude,IdDepartement,IdPoste,IdStatut")]
+            [Bind("Nom,Prenom,Email,Telephone,Adresse,DateNaissance,DateEmbauche,Sexe,NiveauEtude,IdDepartement,IdPoste,IdStatut")]
             Employe employe)
         {
+            // Matricule is generated here, never typed by the user.
+            ModelState.Remove(nameof(Employe.Matricule));
+            employe.Matricule = await NextMatriculeAsync();
+
             await CheckUniqueAsync(employe);
 
             if (ModelState.IsValid)
@@ -132,11 +174,18 @@ namespace SmartHR.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("IdEmploye,Matricule,Nom,Prenom,Email,Telephone,Adresse,DateNaissance,DateEmbauche,Sexe,NiveauEtude,IdDepartement,IdPoste,IdStatut")]
+            [Bind("IdEmploye,Nom,Prenom,Email,Telephone,Adresse,DateNaissance,DateEmbauche,Sexe,NiveauEtude,IdDepartement,IdPoste,IdStatut")]
             Employe employe)
         {
             if (id != employe.IdEmploye)
                 return NotFound();
+
+            // The matricule never changes after creation.
+            ModelState.Remove(nameof(Employe.Matricule));
+            employe.Matricule = await _context.Employes
+                .Where(e => e.IdEmploye == id)
+                .Select(e => e.Matricule)
+                .FirstOrDefaultAsync() ?? string.Empty;
 
             await CheckUniqueAsync(employe);
 
@@ -147,7 +196,6 @@ namespace SmartHR.Controllers
                 if (existingEmploye == null)
                     return NotFound();
 
-                existingEmploye.Matricule = employe.Matricule;
                 existingEmploye.Nom = employe.Nom;
                 existingEmploye.Prenom = employe.Prenom;
                 existingEmploye.Email = employe.Email;

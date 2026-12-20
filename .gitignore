@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # Packaged zip files
 *.zip
+
+# Uploaded files (CVs, justificatifs) - personal data, never commit
+**/App_Data/uploads/
