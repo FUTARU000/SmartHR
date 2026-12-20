@@ -17,7 +17,14 @@ public class EvaluationsController : Controller
     // GET: EVALUATIONS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Evaluations.ToListAsync());
+        var evaluations = await _context.Evaluations
+            .AsNoTracking()
+            .Include(e => e.Employe)
+            .Include(e => e.Objectif)
+            .OrderByDescending(e => e.DateEvaluation)
+            .ToListAsync();
+
+        return View(evaluations);
     }
 
     // GET: EVALUATIONS/Details/5
@@ -29,6 +36,9 @@ public class EvaluationsController : Controller
         }
 
         var evaluation = await _context.Evaluations
+            .AsNoTracking()
+            .Include(e => e.Employe)
+            .Include(e => e.Objectif)
             .FirstOrDefaultAsync(m => m.IdEvaluation == id);
         if (evaluation == null)
         {
@@ -52,6 +62,8 @@ public class EvaluationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("IdEvaluation,DateEvaluation,Note,Commentaire,PointsForts,PointsAmelioration,IdEmploye,IdObjectif")] Evaluation evaluation)
     {
+        await CheckObjectifAsync(evaluation);
+
         if (ModelState.IsValid)
         {
             _context.Add(evaluation);
@@ -91,6 +103,8 @@ public class EvaluationsController : Controller
             return NotFound();
         }
 
+        await CheckObjectifAsync(evaluation);
+
         if (ModelState.IsValid)
         {
             try
@@ -124,6 +138,9 @@ public class EvaluationsController : Controller
         }
 
         var evaluation = await _context.Evaluations
+            .AsNoTracking()
+            .Include(e => e.Employe)
+            .Include(e => e.Objectif)
             .FirstOrDefaultAsync(m => m.IdEvaluation == id);
         if (evaluation == null)
         {
@@ -146,6 +163,21 @@ public class EvaluationsController : Controller
 
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+    }
+
+    // The objective must belong to the evaluated employee.
+    private async Task CheckObjectifAsync(Evaluation evaluation)
+    {
+        if (evaluation.IdObjectif == null)
+            return;
+
+        var proprietaire = await _context.Objectifs
+            .Where(o => o.IdObjectif == evaluation.IdObjectif)
+            .Select(o => (int?)o.IdEmploye)
+            .FirstOrDefaultAsync();
+
+        if (proprietaire != evaluation.IdEmploye)
+            ModelState.AddModelError(nameof(Evaluation.IdObjectif), "Cet objectif n'appartient pas à l'employé évalué.");
     }
 
     // Fills the dropdown lists used by the Create/Edit forms.

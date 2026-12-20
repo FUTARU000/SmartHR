@@ -37,5 +37,12 @@ namespace SmartHR.Models
         [ValidateNever]
         [ForeignKey(nameof(IdEmploye))]
         public Employe Employe { get; set; } = null!;
+
+        // What was predicted (e.g. "Risque de départ"). Nullable for older rows.
+        public int? IdTypePrediction { get; set; }
+
+        [ValidateNever]
+        [ForeignKey(nameof(IdTypePrediction))]
+        public TypePrediction? TypePrediction { get; set; }
     }
 }

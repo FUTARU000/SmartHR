@@ -17,7 +17,14 @@ public class ObjectifsController : Controller
     // GET: OBJECTIFS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Objectifs.ToListAsync());
+        var objectifs = await _context.Objectifs
+            .AsNoTracking()
+            .Include(o => o.Employe)
+            .Include(o => o.Statut)
+            .OrderBy(o => o.DateFin)
+            .ToListAsync();
+
+        return View(objectifs);
     }
 
     // GET: OBJECTIFS/Details/5
@@ -29,6 +36,9 @@ public class ObjectifsController : Controller
         }
 
         var objectif = await _context.Objectifs
+            .AsNoTracking()
+            .Include(o => o.Employe)
+            .Include(o => o.Statut)
             .FirstOrDefaultAsync(m => m.IdObjectif == id);
         if (objectif == null)
         {
@@ -124,6 +134,9 @@ public class ObjectifsController : Controller
         }
 
         var objectif = await _context.Objectifs
+            .AsNoTracking()
+            .Include(o => o.Employe)
+            .Include(o => o.Statut)
             .FirstOrDefaultAsync(m => m.IdObjectif == id);
         if (objectif == null)
         {

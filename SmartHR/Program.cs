@@ -40,6 +40,11 @@ builder.Services.AddSingleton<IFileStorageService, FileStorageService>();
 // API key: dotnet user-secrets set "Ai:ApiKey" "your-key"
 builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.SectionName));
 builder.Services.AddHttpClient<ICvAnalysisService, GeminiCvAnalysisService>();
+builder.Services.AddHttpClient<IPredictionService, GeminiPredictionService>();
+
+// HR indicators (Business Intelligence page and dashboard)
+builder.Services.AddScoped<IHrStatsService, HrStatsService>();
+builder.Services.AddScoped<IEmployeProfilService, EmployeProfilService>();
 
 // Authentication: Cookies for MVC, JWT for API
 builder.Services
@@ -138,6 +143,30 @@ using (var scope = app.Services.CreateScope())
         db.SaveChanges();
 
         Console.WriteLine("Initial administrator created.");
+    }
+
+    // Starter prediction types for the AI Predictions module (only if the table is empty).
+    if (!db.Set<TypePrediction>().Any())
+    {
+        db.Set<TypePrediction>().AddRange(
+            new TypePrediction
+            {
+                Nom = "Risque de départ",
+                Description = "Probabilité que l'employé quitte l'entreprise dans les 12 prochains mois."
+            },
+            new TypePrediction
+            {
+                Nom = "Potentiel de promotion",
+                Description = "Capacité de l'employé à évoluer vers un poste à plus grandes responsabilités."
+            },
+            new TypePrediction
+            {
+                Nom = "Risque d'absentéisme",
+                Description = "Probabilité d'une hausse des absences de l'employé dans les 6 prochains mois."
+            });
+        db.SaveChanges();
+
+        Console.WriteLine("Starter prediction types created.");
     }
 }
 

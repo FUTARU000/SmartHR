@@ -734,6 +734,9 @@ namespace SmartHR.Migrations
                     b.Property<int>("IdEmploye")
                         .HasColumnType("int");
 
+                    b.Property<int?>("IdTypePrediction")
+                        .HasColumnType("int");
+
                     b.Property<string>("NiveauRisque")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -756,6 +759,8 @@ namespace SmartHR.Migrations
                     b.HasKey("IdPrediction");
 
                     b.HasIndex("IdEmploye");
+
+                    b.HasIndex("IdTypePrediction");
 
                     b.ToTable("PredictionIA");
                 });
@@ -1146,7 +1151,14 @@ namespace SmartHR.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SmartHR.Models.TypePrediction", "TypePrediction")
+                        .WithMany()
+                        .HasForeignKey("IdTypePrediction")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Employe");
+
+                    b.Navigation("TypePrediction");
                 });
 
             modelBuilder.Entity("SmartHR.Models.Presence", b =>

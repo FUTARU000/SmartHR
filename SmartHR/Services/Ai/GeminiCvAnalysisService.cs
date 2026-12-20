@@ -1,11 +1,8 @@
-using System.Globalization;
-using System.Net;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 using SmartHR.Helpers;
+using static SmartHR.Services.Ai.AiText;
 
 namespace SmartHR.Services.Ai;
 
@@ -22,22 +19,12 @@ namespace SmartHR.Services.Ai;
 /// </summary>
 public partial class GeminiCvAnalysisService : ICvAnalysisService
 {
-    private readonly HttpClient _http;
-    private readonly AiOptions _options;
-    private readonly ILogger<GeminiCvAnalysisService> _logger;
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
-    };
+    private readonly GeminiClient _gemini;
 
     public GeminiCvAnalysisService(HttpClient http, IOptions<AiOptions> options, ILogger<GeminiCvAnalysisService> logger)
     {
-        _http = http;
-        _options = options.Value;
-        _logger = logger;
-        _http.Timeout = TimeSpan.FromSeconds(Math.Max(10, _options.TimeoutSeconds));
+        http.Timeout = TimeSpan.FromSeconds(Math.Max(10, options.Value.TimeoutSeconds));
+        _gemini = new GeminiClient(http, options.Value, logger);
     }
 
     public async Task<CvAnalysisResult> AnalyzeAsync(
@@ -48,31 +35,13 @@ public partial class GeminiCvAnalysisService : ICvAnalysisService
         string? offreNiveauExperience,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(_options.ApiKey))
-        {
-            throw new AiServiceException(
-                "La clé API Gemini n'est pas configurée. Dans le dossier du projet, lancez : " +
-                "dotnet user-secrets set \"Ai:ApiKey\" \"votre-clé\" puis redémarrez l'application.");
-        }
-
         var prompt = BuildPrompt(offreTitre, offreDescription, offreCompetences, offreNiveauExperience);
         var base64 = Convert.ToBase64String(pdf);
 
-        string responseText;
-        try
-        {
-            responseText = await SendAsync(BuildRequest(base64, prompt, withSchema: true), cancellationToken);
-        }
-        catch (SchemaNotSupportedException)
-        {
-            // Some model versions reject "responseSchema": ask for JSON without it.
-            _logger.LogWarning("Gemini rejected responseSchema, retrying with JSON mode only.");
-            responseText = await SendAsync(BuildRequest(base64, prompt, withSchema: false), cancellationToken);
-        }
+        var text = await _gemini.GenerateAsync(withSchema => BuildRequest(base64, prompt, withSchema), cancellationToken);
 
-        var raw = ParseJson(responseText);
-        var result = Clean(raw);
-        result.Modele = _options.Model;
+        var result = Clean(GeminiClient.ParseJson<RawResult>(text));
+        result.Modele = _gemini.Model;
         return result;
     }
 
@@ -118,220 +87,56 @@ public partial class GeminiCvAnalysisService : ICvAnalysisService
         static string Or(string? v) => string.IsNullOrWhiteSpace(v) ? "non précisé" : v.Trim();
     }
 
-    private static JsonObject BuildRequest(string pdfBase64, string prompt, bool withSchema)
+    private static JsonObject BuildRequest(string pdfBase64, string prompt, bool withSchema) => new()
     {
-        var generationConfig = new JsonObject
+        ["systemInstruction"] = new JsonObject
         {
-            ["temperature"] = 0.2,
-            ["maxOutputTokens"] = 16384,
-            ["responseMimeType"] = "application/json"
-        };
-
-        if (withSchema)
-            generationConfig["responseSchema"] = ResponseSchema();
-
-        return new JsonObject
+            ["parts"] = new JsonArray { new JsonObject { ["text"] = SystemInstruction } }
+        },
+        ["contents"] = new JsonArray
         {
-            ["systemInstruction"] = new JsonObject
+            new JsonObject
             {
-                ["parts"] = new JsonArray { new JsonObject { ["text"] = SystemInstruction } }
-            },
-            ["contents"] = new JsonArray
-            {
-                new JsonObject
+                ["role"] = "user",
+                ["parts"] = new JsonArray
                 {
-                    ["role"] = "user",
-                    ["parts"] = new JsonArray
+                    new JsonObject
                     {
-                        new JsonObject
+                        ["inlineData"] = new JsonObject
                         {
-                            ["inlineData"] = new JsonObject
-                            {
-                                ["mimeType"] = "application/pdf",
-                                ["data"] = pdfBase64
-                            }
-                        },
-                        new JsonObject { ["text"] = prompt }
-                    }
+                            ["mimeType"] = "application/pdf",
+                            ["data"] = pdfBase64
+                        }
+                    },
+                    new JsonObject { ["text"] = prompt }
                 }
-            },
-            ["generationConfig"] = generationConfig
-        };
-    }
+            }
+        },
+        ["generationConfig"] = GeminiClient.GenerationConfig(withSchema ? ResponseSchema() : null)
+    };
 
     // JSON format Gemini must follow (OpenAPI-style schema used by "responseSchema").
-    private static JsonObject ResponseSchema()
+    private static JsonObject ResponseSchema() => ObjectSchema(new JsonObject
     {
-        static JsonObject Str() => new() { ["type"] = "STRING" };
-        static JsonObject Int() => new() { ["type"] = "INTEGER" };
-        static JsonObject List() => new() { ["type"] = "ARRAY", ["items"] = Str() };
-
-        var properties = new JsonObject
-        {
-            ["prenom"] = Str(),
-            ["nom"] = Str(),
-            ["email"] = Str(),
-            ["telephone"] = Str(),
-            ["adresse"] = Str(),
-            ["niveauEtude"] = Str(),
-            ["anneesExperience"] = Int(),
-            ["competences"] = List(),
-            ["formations"] = List(),
-            ["experiences"] = List(),
-            ["resume"] = Str(),
-            ["scoreCorrespondance"] = Int(),
-            ["recommandation"] = Str(),
-            ["pointsForts"] = List(),
-            ["pointsFaibles"] = List()
-        };
-
-        var required = new JsonArray();
-        foreach (var p in properties)
-            required.Add(p.Key);
-
-        return new JsonObject
-        {
-            ["type"] = "OBJECT",
-            ["properties"] = properties,
-            ["required"] = required
-        };
-    }
+        ["prenom"] = Str(),
+        ["nom"] = Str(),
+        ["email"] = Str(),
+        ["telephone"] = Str(),
+        ["adresse"] = Str(),
+        ["niveauEtude"] = Str(),
+        ["anneesExperience"] = Int(),
+        ["competences"] = List(),
+        ["formations"] = List(),
+        ["experiences"] = List(),
+        ["resume"] = Str(),
+        ["scoreCorrespondance"] = Int(),
+        ["recommandation"] = Str(),
+        ["pointsForts"] = List(),
+        ["pointsFaibles"] = List()
+    });
 
     // ------------------------------------------------------------------
-    // HTTP call and error messages
-    // ------------------------------------------------------------------
-
-    private sealed class SchemaNotSupportedException : Exception { }
-
-    private async Task<string> SendAsync(JsonObject body, CancellationToken cancellationToken)
-    {
-        var url = $"{_options.BaseUrl.TrimEnd('/')}/models/{Uri.EscapeDataString(_options.Model)}:generateContent";
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, url)
-        {
-            Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json")
-        };
-        request.Headers.Add("x-goog-api-key", _options.ApiKey);
-
-        HttpResponseMessage response;
-        try
-        {
-            response = await _http.SendAsync(request, cancellationToken);
-        }
-        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new AiServiceException("L'analyse a pris trop de temps. Réessayez dans un instant.", ex);
-        }
-        catch (HttpRequestException ex)
-        {
-            _logger.LogError(ex, "Gemini request failed");
-            throw new AiServiceException(
-                "Impossible de joindre le service d'IA. Vérifiez la connexion internet du serveur.", ex);
-        }
-
-        using (response)
-        {
-            var text = await response.Content.ReadAsStringAsync(cancellationToken);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                var apiMessage = ReadErrorMessage(text);
-                _logger.LogWarning("Gemini returned {Status}: {Message}", (int)response.StatusCode, apiMessage);
-
-                if (response.StatusCode == HttpStatusCode.BadRequest
-                    && apiMessage.Contains("schema", StringComparison.OrdinalIgnoreCase)
-                    && body["generationConfig"]?["responseSchema"] != null)
-                {
-                    throw new SchemaNotSupportedException();
-                }
-
-                throw new AiServiceException(ErrorFor(response.StatusCode, apiMessage));
-            }
-
-            return ExtractText(text);
-        }
-    }
-
-    private string ErrorFor(HttpStatusCode status, string apiMessage)
-    {
-        if (apiMessage.Contains("API key", StringComparison.OrdinalIgnoreCase)
-            || apiMessage.Contains("API_KEY", StringComparison.OrdinalIgnoreCase))
-        {
-            return "La clé API Gemini est invalide. Vérifiez la valeur enregistrée dans User Secrets (Ai:ApiKey).";
-        }
-
-        return status switch
-        {
-            HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
-                "La clé API Gemini a été refusée ou n'a pas accès à ce modèle.",
-            HttpStatusCode.NotFound =>
-                $"Le modèle « {_options.Model} » est introuvable. Vérifiez Ai:Model dans appsettings.json.",
-            HttpStatusCode.TooManyRequests =>
-                "La limite d'utilisation gratuite de Gemini est atteinte. Attendez une minute puis réessayez.",
-            HttpStatusCode.RequestEntityTooLarge =>
-                "Le fichier est trop volumineux pour être analysé.",
-            >= HttpStatusCode.InternalServerError =>
-                "Le service Gemini est momentanément indisponible. Réessayez dans quelques minutes.",
-            _ => $"Le service d'IA a refusé la demande ({(int)status}). {apiMessage}"
-        };
-    }
-
-    private static string ReadErrorMessage(string body)
-    {
-        try
-        {
-            return JsonNode.Parse(body)?["error"]?["message"]?.GetValue<string>() ?? body;
-        }
-        catch (JsonException)
-        {
-            return body.Length > 300 ? body[..300] : body;
-        }
-    }
-
-    // Response: candidates[0].content.parts[].text (thought parts are skipped).
-    private static string ExtractText(string body)
-    {
-        JsonNode? root;
-        try
-        {
-            root = JsonNode.Parse(body);
-        }
-        catch (JsonException ex)
-        {
-            throw new AiServiceException("Réponse illisible du service d'IA.", ex);
-        }
-
-        var blockReason = root?["promptFeedback"]?["blockReason"]?.GetValue<string>();
-        if (!string.IsNullOrEmpty(blockReason))
-            throw new AiServiceException("Le document a été refusé par le filtre de sécurité de Gemini.");
-
-        var candidate = root?["candidates"]?.AsArray().FirstOrDefault();
-        if (candidate == null)
-            throw new AiServiceException("Le service d'IA n'a renvoyé aucune réponse. Réessayez.");
-
-        var finish = candidate["finishReason"]?.GetValue<string>();
-        if (finish == "MAX_TOKENS")
-            throw new AiServiceException("La réponse de l'IA est incomplète (document trop long). Réessayez.");
-        if (finish is not null and not "STOP")
-            throw new AiServiceException($"L'IA n'a pas pu analyser ce document ({finish}).");
-
-        var sb = new StringBuilder();
-        foreach (var part in candidate["content"]?["parts"]?.AsArray() ?? new JsonArray())
-        {
-            if (part?["thought"]?.GetValue<bool>() == true)
-                continue;
-
-            sb.Append(part?["text"]?.GetValue<string>());
-        }
-
-        if (sb.Length == 0)
-            throw new AiServiceException("Le service d'IA a renvoyé une réponse vide. Réessayez.");
-
-        return sb.ToString();
-    }
-
-    // ------------------------------------------------------------------
-    // Reading and cleaning the JSON answer
+    // Cleaning the JSON answer
     // ------------------------------------------------------------------
 
     private sealed class RawResult
@@ -351,27 +156,6 @@ public partial class GeminiCvAnalysisService : ICvAnalysisService
         public string? Recommandation { get; set; }
         public List<string?>? PointsForts { get; set; }
         public List<string?>? PointsFaibles { get; set; }
-    }
-
-    private static RawResult ParseJson(string text)
-    {
-        var json = text.Trim();
-
-        // Accept answers wrapped in ```json ... ``` or with text around the object.
-        var start = json.IndexOf('{');
-        var end = json.LastIndexOf('}');
-        if (start >= 0 && end > start)
-            json = json[start..(end + 1)];
-
-        try
-        {
-            return JsonSerializer.Deserialize<RawResult>(json, JsonOptions)
-                   ?? throw new AiServiceException("Réponse vide du service d'IA.");
-        }
-        catch (JsonException ex)
-        {
-            throw new AiServiceException("La réponse de l'IA n'est pas au format attendu. Réessayez.", ex);
-        }
     }
 
     private static CvAnalysisResult Clean(RawResult raw)
@@ -399,20 +183,6 @@ public partial class GeminiCvAnalysisService : ICvAnalysisService
             PointsFaibles = Items(raw.PointsFaibles, 6)
         };
     }
-
-    private static string Text(string? value, int max)
-    {
-        var v = Regex.Replace(value ?? string.Empty, @"\s+", " ").Trim();
-        return v.Length > max ? v[..max].Trim() : v;
-    }
-
-    private static List<string> Items(List<string?>? values, int maxItems) =>
-        (values ?? new())
-            .Select(v => Text(v, 300))
-            .Where(v => v.Length > 0)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Take(maxItems)
-            .ToList();
 
     private static string CleanEmail(string? value)
     {
@@ -458,17 +228,5 @@ public partial class GeminiCvAnalysisService : ICvAnalysisService
         if (v.Contains("retenir") || v.Contains("retenu")) return "Retenir";
 
         return score >= 70 ? "Retenir" : score >= 40 ? "À étudier" : "Ne pas retenir";
-    }
-
-    // "Bac + 5 (Ingénieur)" -> "bac5ingenieur"
-    private static string Simplify(string? value)
-    {
-        var sb = new StringBuilder();
-        foreach (var c in (value ?? string.Empty).Normalize(NormalizationForm.FormD))
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && char.IsLetterOrDigit(c))
-                sb.Append(char.ToLowerInvariant(c));
-        }
-        return sb.ToString();
     }
 }

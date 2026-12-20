@@ -1,62 +1,44 @@
 @model SmartHR.Models.Objectif
+@using SmartHR.Helpers
 @{
-    ViewData["Title"] = "Objectifs Details";
+    ViewData["Title"] = "Objectif";
+    var pct = (int)Math.Clamp(Math.Round(Model.PourcentageProgression), 0, 100);
+    var enRetard = Model.DateFin < DateOnly.FromDateTime(DateTime.Today) && pct < 100;
 }
 
 <div class="modern-page">
     <div class="modern-heading">
         <div>
-            <span class="eyebrow">SMART HR / MANAGEMENT</span>
-            <h1>Objectifs Details</h1>
-            <p>Review the complete information for this record.</p>
+            <span class="eyebrow">SMART HR / PERFORMANCE</span>
+            <h1>@Model.Titre</h1>
+            <p>Objectif de @(Model.Employe != null ? $"{Model.Employe.Prenom} {Model.Employe.Nom}" : $"l'employé #{Model.IdEmploye}")</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a asp-action="Edit" asp-route-id="@Model.IdObjectif" class="btn-modern-primary"><i class="bi bi-pencil"></i> Edit</a>
-            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+            <a asp-action="Edit" asp-route-id="@Model.IdObjectif" class="btn-modern-primary"><i class="bi bi-pencil"></i> Modifier</a>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
         </div>
     </div>
 
     <section class="modern-panel">
         <div class="panel-heading">
-            <div><h2>Record information</h2><p>Record ID: #@Model.IdObjectif</p></div>
-            <span class="badge text-bg-light">Details</span>
+            <div><h2>Progression</h2><p>@Model.DateDebut.ToString("dd/MM/yyyy") → @Model.DateFin.ToString("dd/MM/yyyy")</p></div>
+            <div class="d-flex gap-2">
+                @if (enRetard) { <span class="hr-badge danger">En retard</span> }
+                @if (Model.Statut != null) { <span class="hr-badge @Badges.ForStatus(Model.Statut.Libelle)">@Model.Statut.Libelle</span> }
+            </div>
         </div>
-        <dl class="modern-details-grid">
-        <div class="detail-item">
-            <dt>Id Objectif</dt>
-            <dd>@Html.DisplayFor(model => model.IdObjectif)</dd>
+        <div class="p-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="hr-progress flex-grow-1 lg" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progression @pct %">
+                    <span style="width:@pct%" class="@(pct >= 100 ? "done" : enRetard ? "late" : "")"></span>
+                </div>
+                <strong class="fs-4">@pct %</strong>
+            </div>
         </div>
-        <div class="detail-item">
-            <dt>Titre</dt>
-            <dd>@Html.DisplayFor(model => model.Titre)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Description</dt>
-            <dd>@Html.DisplayFor(model => model.Description)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Date Debut</dt>
-            <dd>@Html.DisplayFor(model => model.DateDebut)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Date Fin</dt>
-            <dd>@Html.DisplayFor(model => model.DateFin)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Pourcentage Progression</dt>
-            <dd>@Html.DisplayFor(model => model.PourcentageProgression)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Id Employe</dt>
-            <dd>@Html.DisplayFor(model => model.IdEmploye)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Id Statut</dt>
-            <dd>@Html.DisplayFor(model => model.IdStatut)</dd>
-        </div>
+        <dl class="modern-details-grid pt-0">
+            <div class="detail-item"><dt>Employé</dt><dd>@(Model.Employe != null ? $"{Model.Employe.Prenom} {Model.Employe.Nom} ({Model.Employe.Matricule})" : $"#{Model.IdEmploye}")</dd></div>
+            <div class="detail-item"><dt>Statut</dt><dd>@(Model.Statut?.Libelle ?? "—")</dd></div>
+            <div class="detail-item" style="grid-column:1/-1"><dt>Description</dt><dd>@(Model.Description ?? "—")</dd></div>
         </dl>
-        <div class="panel-footer">
-            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
-        </div>
     </section>
 </div>

@@ -1,72 +1,73 @@
 @model IEnumerable<SmartHR.Models.Objectif>
 @using System.Linq
-
+@using SmartHR.Helpers
 @{
-    ViewData["Title"] = "Objectifs";
+    ViewData["Title"] = "Objectives";
     var records = Model?.ToList() ?? new List<SmartHR.Models.Objectif>();
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    bool EnRetard(SmartHR.Models.Objectif o) => o.DateFin < today && o.PourcentageProgression < 100;
+    var moyenne = records.Any() ? Math.Round(records.Average(o => o.PourcentageProgression)) : 0;
+    var atteints = records.Count(o => o.PourcentageProgression >= 100);
+    var retards = records.Count(EnRetard);
 }
 
 <div class="modern-page">
     <div class="modern-heading">
         <div>
-            <span class="eyebrow">SMART HR / MANAGEMENT</span>
+            <span class="eyebrow">SMART HR / PERFORMANCE</span>
             <h1>Objectifs</h1>
-            <p>Manage, review and maintain your objectifs records.</p>
+            <p>Suivez les objectifs de chaque employé et leur progression.</p>
         </div>
-        <a asp-action="Create" class="btn-modern-primary"><i class="bi bi-plus-lg"></i> Add Objectif</a>
+        <a asp-action="Create" class="btn-modern-primary"><i class="bi bi-plus-lg"></i> Nouvel objectif</a>
     </div>
 
     <div class="modern-stat-grid">
-        <div class="modern-stat-card">
-            <span class="stat-icon"><i class="bi bi-collection"></i></span>
-            <div><span class="stat-label">Total records</span><strong>@records.Count</strong></div>
-        </div>
-        <div class="modern-stat-card">
-            <span class="stat-icon"><i class="bi bi-calendar3"></i></span>
-            <div><span class="stat-label">Module</span><strong>Objectif</strong></div>
-        </div>
+        <div class="modern-stat-card"><span class="stat-icon"><i class="bi bi-bullseye"></i></span><div><span class="stat-label">Objectifs</span><strong>@records.Count</strong></div></div>
+        <div class="modern-stat-card"><span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span><div><span class="stat-label">Progression moyenne</span><strong>@moyenne %</strong></div></div>
+        <div class="modern-stat-card"><span class="stat-icon"><i class="bi bi-check2-circle"></i></span><div><span class="stat-label">Atteints</span><strong>@atteints</strong></div></div>
+        <div class="modern-stat-card"><span class="stat-icon"><i class="bi bi-exclamation-triangle"></i></span><div><span class="stat-label">En retard</span><strong>@retards</strong></div></div>
     </div>
 
     <section class="modern-panel">
         <div class="panel-heading">
-            <div><h2>Objectifs directory</h2><p>Browse and manage registered records.</p></div>
-            <div class="table-search"><i class="bi bi-search"></i><input type="search" id="tableSearch" placeholder="Search records..." /></div>
+            <div><h2>Tous les objectifs</h2><p>Triés par date d'échéance.</p></div>
+            <div class="table-search"><i class="bi bi-search"></i><input type="search" id="tableSearch" placeholder="Rechercher..." /></div>
         </div>
         <div class="table-responsive">
             <table class="table modern-table" id="recordsTable">
-                <thead><tr><th class="id-column">ID</th><th>Titre</th><th>Date Debut</th><th>Date Fin</th><th>Pourcentage Progression</th><th>Id Employe</th><th>Id Statut</th><th class="text-end">Actions</th></tr></thead>
+                <thead><tr><th class="id-column">ID</th><th>Objectif</th><th>Employé</th><th>Période</th><th style="min-width:140px">Progression</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
                 <tbody>
-                @foreach (var e in records)
+                @foreach (var o in records)
                 {
+                    var pct = (int)Math.Clamp(Math.Round(o.PourcentageProgression), 0, 100);
                     <tr>
-                        <td class="id-column"><span class="record-id">#@e.IdObjectif</span></td>
-                        <td>@(e.Titre ?? "—")</td><td>@($"{e.DateDebut:dd/MM/yyyy}")</td><td>@($"{e.DateFin:dd/MM/yyyy}")</td><td>@($"{e.PourcentageProgression:N2}")</td><td>@e.IdEmploye.ToString()</td><td>@e.IdStatut.ToString()</td>
+                        <td class="id-column"><span class="record-id">#@o.IdObjectif</span></td>
+                        <td><strong>@o.Titre</strong></td>
+                        <td>@(o.Employe != null ? $"{o.Employe.Prenom} {o.Employe.Nom}" : $"#{o.IdEmploye}")</td>
+                        <td><small>@o.DateDebut.ToString("dd/MM/yy") → @o.DateFin.ToString("dd/MM/yy")</small>
+                            @if (EnRetard(o)) { <br /><span class="hr-badge danger mt-1">En retard</span> }
+                        </td>
+                        <td>
+                            <div class="hr-progress" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progression @pct %">
+                                <span style="width:@pct%" class="@(pct >= 100 ? "done" : EnRetard(o) ? "late" : "")"></span>
+                            </div>
+                            <small class="text-muted">@pct %</small>
+                        </td>
+                        <td>@if (o.Statut != null) { <span class="hr-badge @Badges.ForStatus(o.Statut.Libelle)">@o.Statut.Libelle</span> } else { <span class="text-muted">—</span> }</td>
                         <td><div class="row-actions">
-                            <a asp-action="Details" asp-route-id="@e.IdObjectif" class="icon-action" title="Details"><i class="bi bi-eye"></i></a>
-                            <a asp-action="Edit" asp-route-id="@e.IdObjectif" class="icon-action" title="Edit"><i class="bi bi-pencil"></i></a>
-                            <a asp-action="Delete" asp-route-id="@e.IdObjectif" class="icon-action danger" title="Delete"><i class="bi bi-trash3"></i></a>
+                            <a asp-action="Details" asp-route-id="@o.IdObjectif" class="icon-action" title="Détails"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@o.IdObjectif" class="icon-action" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@o.IdObjectif" class="icon-action danger" title="Supprimer"><i class="bi bi-trash3"></i></a>
                         </div></td>
                     </tr>
                 }
                 </tbody>
             </table>
         </div>
-        <div class="panel-footer"><span>@records.Count records</span><span>SmartHR management system</span></div>
+        <div class="panel-footer"><span>@records.Count objectifs</span><span>SmartHR · Performance</span></div>
         @if (!records.Any())
         {
-            <div class="modern-empty"><i class="bi bi-inbox"></i><h3>No records yet</h3><p>Create your first objectif record to get started.</p><a asp-action="Create" class="btn-modern-primary">Add first record</a></div>
+            <div class="modern-empty"><i class="bi bi-bullseye"></i><h3>Aucun objectif</h3><p>Fixez un premier objectif à un employé.</p><a asp-action="Create" class="btn-modern-primary">Nouvel objectif</a></div>
         }
     </section>
 </div>
-@section Scripts {
-<script>
-document.addEventListener('DOMContentLoaded', function () {
- const input=document.getElementById('tableSearch');
- const rows=document.querySelectorAll('#recordsTable tbody tr');
- if(input) input.addEventListener('input',function() {
-  const q=this.value.toLowerCase();
-  rows.forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none');
- });
-});
-</script>
-}

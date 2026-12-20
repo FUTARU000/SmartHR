@@ -1,0 +1,45 @@
+@model SmartHR.ViewModels.ChartCardModel
+@using System.Text.Json
+@{
+    var hasData = Model.Points.Any(p => p.Value != 0);
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    string Show(decimal v) => Model.Format switch
+    {
+        "currency" => v.ToString("N0", fr) + " MAD",
+        "percent" => v.ToString("0.##", fr) + " %",
+        _ => v.ToString("0.##", fr)
+    };
+}
+<section class="modern-panel h-100">
+    <div class="panel-heading"><div><h2>@Model.Titre</h2><p>@Model.SousTitre</p></div></div>
+    <div class="p-4">
+        <div class="chart-box @Model.Css">
+            @if (hasData)
+            {
+                <canvas data-chart="@Model.Type" data-format="@Model.Format" data-label="@Model.Serie"
+                        data-labels="@JsonSerializer.Serialize(Model.Points.Select(p => p.Label))"
+                        data-values="@JsonSerializer.Serialize(Model.Points.Select(p => p.Value))"
+                        role="img" aria-label="@Model.Titre : @string.Join(", ", Model.Points.Select(p => p.Label + " " + Show(p.Value)))"></canvas>
+            }
+            else
+            {
+                <div class="chart-empty"><span><i class="bi bi-bar-chart d-block fs-3 mb-2"></i>Pas encore de données</span></div>
+            }
+        </div>
+        @if (hasData)
+        {
+            <details class="chart-data">
+                <summary>Voir les données</summary>
+                <table class="table modern-table">
+                    <thead><tr><th>@(Model.Type == "line" || Model.Points.Count == 12 ? "Mois" : "Libellé")</th><th class="text-end">@Model.Serie</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Points)
+                        {
+                            <tr><td>@p.Label</td><td class="text-end">@Show(p.Value)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        }
+    </div>
+</section>
