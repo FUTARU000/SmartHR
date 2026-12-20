@@ -269,6 +269,16 @@ namespace SmartHR.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // =========================
+            // ANALYSE CV (AI result for one candidature)
+            // =========================
+
+            modelBuilder.Entity<AnalyseCV>()
+                .HasOne(a => a.Candidature)
+                .WithMany()
+                .HasForeignKey(a => a.IdCandidature)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // =========================
             // OBJECTIF
             // =========================
 

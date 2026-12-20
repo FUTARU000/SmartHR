@@ -13,7 +13,10 @@
             <h1>Candidatures</h1>
             <p>Manage, review and maintain your candidatures records.</p>
         </div>
-        <a asp-action="Create" class="btn-modern-primary"><i class="bi bi-plus-lg"></i> Add Candidature</a>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="CvImport" asp-action="Index" class="btn-modern-primary"><i class="bi bi-stars"></i> Importer un CV (IA)</a>
+            <a asp-action="Create" class="btn-modern-light"><i class="bi bi-plus-lg"></i> Add Candidature</a>
+        </div>
     </div>
 
     <div class="modern-stat-grid">

@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using SmartHR.Data;
 using SmartHR.Models;
 using SmartHR.Services;
+using SmartHR.Services.Ai;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +35,11 @@ builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
 // Uploaded files (CV, lettres de motivation, justificatifs)
 builder.Services.AddSingleton<IFileStorageService, FileStorageService>();
+
+// AI (CV analysis). Settings: "Ai" section of appsettings.json.
+// API key: dotnet user-secrets set "Ai:ApiKey" "your-key"
+builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.SectionName));
+builder.Services.AddHttpClient<ICvAnalysisService, GeminiCvAnalysisService>();
 
 // Authentication: Cookies for MVC, JWT for API
 builder.Services

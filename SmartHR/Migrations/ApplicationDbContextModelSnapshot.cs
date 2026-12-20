@@ -125,6 +125,9 @@ namespace SmartHR.Migrations
                     b.Property<string>("FormationsDetectees")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("IdCandidature")
+                        .HasColumnType("int");
+
                     b.Property<string>("ResultatAnalyse")
                         .HasColumnType("nvarchar(max)");
 
@@ -135,6 +138,8 @@ namespace SmartHR.Migrations
                         .HasColumnType("decimal(6,2)");
 
                     b.HasKey("IdAnalyseCV");
+
+                    b.HasIndex("IdCandidature");
 
                     b.ToTable("AnalyseCV");
                 });
@@ -941,6 +946,16 @@ namespace SmartHR.Migrations
                         .IsRequired();
 
                     b.Navigation("Employe");
+                });
+
+            modelBuilder.Entity("SmartHR.Models.AnalyseCV", b =>
+                {
+                    b.HasOne("SmartHR.Models.Candidature", "Candidature")
+                        .WithMany()
+                        .HasForeignKey("IdCandidature")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Candidature");
                 });
 
             modelBuilder.Entity("SmartHR.Models.Candidature", b =>
