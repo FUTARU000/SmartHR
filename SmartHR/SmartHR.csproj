@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>126c8a1f-2e10-4c4d-a1d5-26a6350c6e14</UserSecretsId>
+    <!-- Uploaded files (CVs, justificatifs) are data, not part of the project.
+         Without this, Visual Studio / Hot Reload restarts the app on every upload. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);App_Data\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
