@@ -1,0 +1,84 @@
+@model SmartHR.ViewModels.PredictionRequestViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Nouvelle prédiction IA";
+    var aucunType = !(ViewBag.IdTypePrediction as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>()).Any();
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / PRÉDICTIONS IA</span>
+            <h1>Nouvelle prédiction</h1>
+            <p>L'IA analyse les données RH anonymisées d'un employé et propose une prédiction que vous validez.</p>
+        </div>
+        <a asp-action="Index" class="btn-modern-light"><i class="bi bi-arrow-left"></i> Prédictions</a>
+    </div>
+
+    <section class="modern-form-card">
+        <div class="form-card-top">
+            <div class="form-card-symbol"><i class="bi bi-robot"></i></div>
+            <div>
+                <h2>Employé et type de prédiction</h2>
+                <p>Ancienneté, contrat, salaire, absences, congés, évaluations et objectifs sont pris en compte.</p>
+            </div>
+        </div>
+
+        @if (aucunType)
+        {
+            <div class="alert alert-warning">
+                Aucun type de prédiction n'existe encore.
+                <a asp-controller="TypesPrediction" asp-action="Create">Créez-en un</a> (par exemple « Risque de départ »).
+            </div>
+        }
+
+        <form asp-action="Generer" method="post" id="predictionForm">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="IdEmploye" class="form-label">Employé *</label>
+                    <select asp-for="IdEmploye" class="form-select" asp-items="ViewBag.IdEmploye" required><option value="">-- Choisir --</option></select>
+                    <span asp-validation-for="IdEmploye" class="field-validation"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="IdTypePrediction" class="form-label">Type de prédiction *</label>
+                    <select asp-for="IdTypePrediction" class="form-select" asp-items="ViewBag.IdTypePrediction" required><option value="">-- Choisir --</option></select>
+                    <span asp-validation-for="IdTypePrediction" class="field-validation"></span>
+                </div>
+            </div>
+
+            <div class="ai-notice mt-4">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <span>
+                    Seules des données anonymisées sont envoyées à Gemini : jamais le nom, le matricule, l'email, le téléphone,
+                    l'adresse, la date de naissance ni le sexe. La liste exacte s'affiche avec le résultat.
+                </span>
+            </div>
+
+            <div class="modern-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn-modern-primary" id="analyseButton" @(aucunType ? "disabled" : "")>
+                    <span class="idle"><i class="bi bi-stars"></i> Générer la prédiction</span>
+                    <span class="busy"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Analyse en cours…</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById("predictionForm");
+            var button = document.getElementById("analyseButton");
+            form.addEventListener("submit", function () {
+                if (!form.checkValidity()) return;
+                button.classList.add("is-busy");
+                button.setAttribute("aria-busy", "true");
+                setTimeout(function () { button.disabled = true; }, 0);
+            });
+        })();
+    </script>
+}

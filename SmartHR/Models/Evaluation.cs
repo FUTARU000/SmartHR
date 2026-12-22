@@ -15,6 +15,7 @@ namespace SmartHR.Models
         public DateOnly DateEvaluation { get; set; }
 
         [Required]
+        [Range(0, 20, ErrorMessage = "La note doit être entre 0 et 20.")]
         [Column(TypeName = "decimal(5,2)")]
         public decimal Note { get; set; }
 

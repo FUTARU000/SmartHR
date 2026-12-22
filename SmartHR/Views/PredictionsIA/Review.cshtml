@@ -1,0 +1,104 @@
+@model SmartHR.ViewModels.PredictionReviewViewModel
+@using SmartHR.Helpers
+@{
+    ViewData["Title"] = "Vérifier la prédiction";
+    var badge = Badges.ForNiveau(Model.NiveauRisque, Model.TypeNom);
+}
+
+<div class="modern-page modern-form-page">
+    <div class="modern-heading">
+        <div>
+            <span class="eyebrow">SMART HR / PRÉDICTIONS IA</span>
+            <h1>@Model.TypeNom</h1>
+            <p>Prédiction pour @Model.EmployeNom. Corrigez si besoin, puis enregistrez.</p>
+        </div>
+        <a asp-action="Generer" asp-route-idEmploye="@Model.IdEmploye" asp-route-idTypePrediction="@Model.IdTypePrediction" class="btn-modern-light"><i class="bi bi-arrow-repeat"></i> Relancer</a>
+    </div>
+
+    <form asp-action="Enregistrer" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="IdEmploye" />
+        <input type="hidden" asp-for="IdTypePrediction" />
+        <input type="hidden" asp-for="EmployeNom" />
+        <input type="hidden" asp-for="TypeNom" />
+        <input type="hidden" asp-for="VersionModele" />
+        <input type="hidden" asp-for="Fiabilite" />
+        @for (var i = 0; i < Model.Profil.Count; i++)
+        {
+            <input type="hidden" name="Profil[@i]" value="@Model.Profil[i]" />
+        }
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <section class="ai-score-card mb-4">
+            <div class="ai-score-ring" style="--score:@Model.Score">
+                <strong>@Model.Score</strong><span>/100</span>
+            </div>
+            <div>
+                <span class="stat-label">@Model.EmployeNom</span>
+                <h2>@Model.TypeNom</h2>
+                <span class="hr-badge @badge">@Model.NiveauRisque</span>
+                @if (!string.IsNullOrEmpty(Model.Fiabilite))
+                {
+                    <small class="text-muted ms-2">Fiabilité : @Model.Fiabilite · @Model.VersionModele</small>
+                }
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <section class="modern-form-card h-100">
+                    <div class="form-card-top">
+                        <div class="form-card-symbol"><i class="bi bi-robot"></i></div>
+                        <div><h2>Résultat de l'IA</h2><p>Modifiable avant l'enregistrement.</p></div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Score" class="form-label">Score (0 à 100)</label>
+                            <input asp-for="Score" type="number" min="0" max="100" class="form-control" />
+                            <span asp-validation-for="Score" class="field-validation"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NiveauRisque" class="form-label"></label>
+                            <select asp-for="NiveauRisque" class="form-select" asp-items="SmartHR.Helpers.Choices.For(SmartHR.Services.Ai.GeminiPredictionService.Niveaux, Model.NiveauRisque)"></select>
+                            <span asp-validation-for="NiveauRisque" class="field-validation"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Resultat" class="form-label"></label>
+                            <textarea asp-for="Resultat" class="form-control" rows="9" maxlength="1000"></textarea>
+                            <span asp-validation-for="Resultat" class="field-validation"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Recommandation" class="form-label"></label>
+                            <textarea asp-for="Recommandation" class="form-control" rows="5" maxlength="1000"></textarea>
+                            <span asp-validation-for="Recommandation" class="field-validation"></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-5">
+                <section class="modern-form-card h-100">
+                    <div class="form-card-top">
+                        <div class="form-card-symbol"><i class="bi bi-shield-lock"></i></div>
+                        <div><h2>Données envoyées à l'IA</h2><p>Anonymisées : sans nom ni coordonnées.</p></div>
+                    </div>
+                    @if (Model.Profil.Any())
+                    {
+                        <ul class="ai-list profile-list">
+                            @foreach (var ligne in Model.Profil)
+                            {
+                                var parts = ligne.Split(" : ", 2);
+                                <li><span class="text-muted">@parts[0]</span>@(parts.Length > 1 ? " : " : "")<strong>@(parts.Length > 1 ? parts[1] : "")</strong></li>
+                            }
+                        </ul>
+                    }
+                </section>
+            </div>
+        </div>
+
+        <div class="modern-form-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn-modern-primary"><i class="bi bi-check2"></i> Enregistrer la prédiction</button>
+        </div>
+    </form>
+</div>

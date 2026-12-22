@@ -1,62 +1,44 @@
 @model SmartHR.Models.Evaluation
+@using SmartHR.Helpers
 @{
-    ViewData["Title"] = "Evaluations Details";
+    ViewData["Title"] = "Évaluation";
+    var (css, label) = Badges.ForNote(Model.Note);
+    var score = (int)Math.Round(Model.Note * 5); // ring is out of 100
 }
 
 <div class="modern-page">
     <div class="modern-heading">
         <div>
-            <span class="eyebrow">SMART HR / MANAGEMENT</span>
-            <h1>Evaluations Details</h1>
-            <p>Review the complete information for this record.</p>
+            <span class="eyebrow">SMART HR / PERFORMANCE</span>
+            <h1>@(Model.Employe != null ? $"{Model.Employe.Prenom} {Model.Employe.Nom}" : $"Évaluation #{Model.IdEvaluation}")</h1>
+            <p>Évaluation du @Model.DateEvaluation.ToString("dd/MM/yyyy")</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a asp-action="Edit" asp-route-id="@Model.IdEvaluation" class="btn-modern-primary"><i class="bi bi-pencil"></i> Edit</a>
-            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
+            <a asp-action="Edit" asp-route-id="@Model.IdEvaluation" class="btn-modern-primary"><i class="bi bi-pencil"></i> Modifier</a>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
         </div>
     </div>
 
+    <section class="ai-score-card mb-4">
+        <div class="ai-score-ring" style="--score:@score">
+            <strong>@Model.Note.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</strong><span>/20</span>
+        </div>
+        <div>
+            <span class="stat-label">Note globale</span>
+            <h2>@label</h2>
+            <span class="hr-badge @css">@label</span>
+            @if (Model.Objectif != null)
+            {
+                <small class="text-muted ms-2">Objectif : @Model.Objectif.Titre (@Model.Objectif.PourcentageProgression.ToString("0") %)</small>
+            }
+        </div>
+    </section>
+
     <section class="modern-panel">
-        <div class="panel-heading">
-            <div><h2>Record information</h2><p>Record ID: #@Model.IdEvaluation</p></div>
-            <span class="badge text-bg-light">Details</span>
-        </div>
         <dl class="modern-details-grid">
-        <div class="detail-item">
-            <dt>Id Evaluation</dt>
-            <dd>@Html.DisplayFor(model => model.IdEvaluation)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Date Evaluation</dt>
-            <dd>@Html.DisplayFor(model => model.DateEvaluation)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Note</dt>
-            <dd>@Html.DisplayFor(model => model.Note)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Commentaire</dt>
-            <dd>@Html.DisplayFor(model => model.Commentaire)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Points Forts</dt>
-            <dd>@Html.DisplayFor(model => model.PointsForts)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Points Amelioration</dt>
-            <dd>@Html.DisplayFor(model => model.PointsAmelioration)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Id Employe</dt>
-            <dd>@Html.DisplayFor(model => model.IdEmploye)</dd>
-        </div>
-        <div class="detail-item">
-            <dt>Id Objectif</dt>
-            <dd>@Html.DisplayFor(model => model.IdObjectif)</dd>
-        </div>
+            <div class="detail-item"><dt>Points forts</dt><dd>@(Model.PointsForts ?? "—")</dd></div>
+            <div class="detail-item"><dt>Axes d'amélioration</dt><dd>@(Model.PointsAmelioration ?? "—")</dd></div>
+            <div class="detail-item" style="grid-column:1/-1"><dt>Commentaire</dt><dd>@(Model.Commentaire ?? "—")</dd></div>
         </dl>
-        <div class="panel-footer">
-            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
-        </div>
     </section>
 </div>

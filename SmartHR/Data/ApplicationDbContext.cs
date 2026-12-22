@@ -279,6 +279,16 @@ namespace SmartHR.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // =========================
+            // PREDICTION IA -> TYPE PREDICTION
+            // =========================
+
+            modelBuilder.Entity<PredictionIA>()
+                .HasOne(p => p.TypePrediction)
+                .WithMany()
+                .HasForeignKey(p => p.IdTypePrediction)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // =========================
             // OBJECTIF
             // =========================
 
