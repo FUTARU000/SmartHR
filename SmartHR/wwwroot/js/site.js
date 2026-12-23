@@ -45,3 +45,32 @@
         }
     });
 })();
+
+// ---------------------------------------------------------------
+// Sidebar: keep its scroll position when another page opens,
+// and make sure the current module is visible.
+// ---------------------------------------------------------------
+(function () {
+    var sidebar = document.querySelector(".sidebar");
+    if (!sidebar) return;
+
+    var key = "smarthr-sidebar-scroll";
+    try {
+        var saved = parseInt(sessionStorage.getItem(key) || "", 10);
+        if (!isNaN(saved)) sidebar.scrollTop = saved;
+    } catch (e) { }
+
+    var active = sidebar.querySelector(".nav-link-custom.active");
+    if (active) {
+        var top = active.offsetTop, bottom = top + active.offsetHeight;
+        if (top < sidebar.scrollTop || bottom > sidebar.scrollTop + sidebar.clientHeight) {
+            sidebar.scrollTop = top - sidebar.clientHeight / 3;
+        }
+    }
+
+    function save() {
+        try { sessionStorage.setItem(key, String(sidebar.scrollTop)); } catch (e) { }
+    }
+    window.addEventListener("pagehide", save);
+    sidebar.addEventListener("click", save);
+})();

@@ -690,3 +690,35 @@ html[data-bs-theme="dark"] input[type="time"] { color-scheme: dark; }
 a.stat-card { color: inherit; transition: box-shadow .15s ease, transform .15s ease; }
 a.stat-card:hover { transform: translateY(-2px); }
 .profile-list li { margin-bottom: 8px; }
+
+/* ---------- 17. Fixed sidebar with its own scroll ----------
+   The sidebar stays in place and scrolls on its own; the page scrolls
+   separately. The top bar stays visible at the top of the page.        */
+
+.app-container { align-items: flex-start; }
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;           /* mobile browsers with a moving address bar */
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;  /* scrolling the menu never scrolls the page */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .18) transparent;
+    z-index: 1030;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border-radius: 999px; }
+.sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .3); }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+
+.main-content { min-height: 100vh; }
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
